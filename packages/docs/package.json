@@ -1,7 +1,7 @@
 {
   "name": "@sprqvntrs/docs",
-  "version": "0.1.0",
-  "description": "Shared documentation kit (React 19 UI, compiled @layer dk CSS contract, zero-dep build pipeline, and hybrid search) for SPRQVNTRS public docs sites",
+  "version": "0.2.0",
+  "description": "Shared documentation kit (React 19 UI, compiled @layer dk CSS contract, zero-dep topology & build pipeline, and hybrid search) for SPRQVNTRS public docs sites",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -29,6 +29,10 @@
     "./search-server": {
       "types": "./dist/search-server/index.d.ts",
       "default": "./dist/search-server/index.js"
+    },
+    "./topology": {
+      "types": "./dist/topology/index.d.ts",
+      "default": "./dist/topology/index.js"
     },
     "./contract.css": "./dist/contract.css",
     "./styles.css": "./dist/styles.css",

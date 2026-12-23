@@ -19,11 +19,15 @@ export type {
   DocsViewTransitionProps,
 } from './context.js';
 
-export { ThemeToggle } from './theme.js';
-export type { ThemeToggleProps } from './theme.js';
+export { MotionToggle, ThemeToggle } from './theme.js';
+export type { MotionToggleProps, ThemeToggleProps } from './theme.js';
+
+export { copyTextToClipboard } from './clipboard.js';
+export type { CopyClipboardOptions, CopyOutcome } from './clipboard.js';
 
 export {
   Callout,
+  Chain,
   CodeBlock,
   Command,
   DataTable,
@@ -33,9 +37,12 @@ export {
   Steps,
   Tab,
   Tabs,
+  ThemeImage,
 } from './blocks.js';
 export type {
   CalloutProps,
+  ChainItem,
+  ChainProps,
   CodeBlockProps,
   CommandProps,
   DataTableCell,
@@ -48,7 +55,19 @@ export type {
   StepsProps,
   TabProps,
   TabsProps,
+  ThemeImageProps,
 } from './blocks.js';
+
+export { Topology, TopologyNode, TopologyZone } from './topology.js';
+export type {
+  TopologyBlockItem,
+  TopologyLegendItem,
+  TopologyNodeProps,
+  TopologyProps,
+  TopologyZoneProps,
+} from './topology.js';
+
+export { initReveal, mountTopology } from '../topology/index.js';
 
 export {
   CopyMarkdown,

@@ -10,7 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode, RefObject } from 'react';
 import { slugify, spansText } from '../shared/slug.js';
 import type {
   Block,
@@ -20,8 +20,10 @@ import type {
   IconName,
   Inline,
 } from '../shared/types.js';
+import { copyTextToClipboard } from './clipboard.js';
 import { DocsLink } from './context.js';
 import { DocsIcon } from './icons.js';
+import { THEME_INTENT_EVENT } from './theme.js';
 
 const TABS_SYNC_EVENT = 'dk-tabs-sync';
 const COPY_DONE_MS = 1800;
@@ -32,6 +34,13 @@ interface TabsSyncDetail {
 }
 
 const VALID_INLINE_KINDS = new Set<string>(['text', 'strong', 'em', 'code', 'link', 'break']);
+
+function joinClassNames(options: { base: string; extra?: string }): string {
+  if (!options.extra) {
+    return options.base;
+  }
+  return `${options.base} ${options.extra}`;
+}
 
 function emptySubscribe(): () => void {
   return () => {};
@@ -77,41 +86,20 @@ function isExternalUrl(href: string): boolean {
   return href.startsWith('http://') || href.startsWith('https://');
 }
 
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  if (typeof navigator !== 'undefined' && navigator.clipboard) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fall through to legacy selection copy fallback.
-    }
-  }
-  if (typeof document === 'undefined') {
-    return false;
-  }
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
+type CopyVisualState = 'idle' | 'copied' | 'selected';
 
 interface CopyButtonProps {
   text: string;
   label?: string;
+  fallbackRef?: RefObject<HTMLElement | null>;
 }
 
-function CopyButton({ text, label = 'Copy code' }: CopyButtonProps): ReactElement {
-  const [isDone, setIsDone] = useState(false);
+function CopyButton({
+  text,
+  label = 'Copy code',
+  fallbackRef,
+}: CopyButtonProps): ReactElement {
+  const [visualState, setVisualState] = useState<CopyVisualState>('idle');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -124,27 +112,33 @@ function CopyButton({ text, label = 'Copy code' }: CopyButtonProps): ReactElemen
 
   const handleCopy = useCallback(() => {
     void (async () => {
-      const copied = await copyTextToClipboard(text);
-      if (!copied) {
+      const outcome = await copyTextToClipboard({
+        text,
+        fallbackElement: fallbackRef?.current ?? null,
+      });
+      if (outcome === 'failed') {
         return;
       }
-      setIsDone(true);
+      setVisualState(outcome);
       if (timerRef.current !== null) {
         clearTimeout(timerRef.current);
       }
       timerRef.current = setTimeout(() => {
-        setIsDone(false);
+        setVisualState('idle');
         timerRef.current = null;
       }, COPY_DONE_MS);
     })();
-  }, [text]);
+  }, [fallbackRef, text]);
+
+  const isDone = visualState !== 'idle';
+  const doneLabel = visualState === 'selected' ? 'Selected' : 'Copied';
 
   return (
     <button
       type="button"
       className="dk-copy"
       data-done={isDone ? '' : undefined}
-      aria-label={isDone ? 'Copied' : label}
+      aria-label={isDone ? doneLabel : label}
       onClick={handleCopy}
     >
       <span data-when="idle">
@@ -153,7 +147,7 @@ function CopyButton({ text, label = 'Copy code' }: CopyButtonProps): ReactElemen
       <span data-when="idle">Copy</span>
       <span data-when="done">
         <DocsIcon name="check" />
-        Copied
+        {doneLabel}
       </span>
     </button>
   );
@@ -293,6 +287,29 @@ function normalizeSingleCommand(raw: string): string {
     .join(' ');
 }
 
+function renderBreakableCommand(command: string): ReactNode {
+  if (!command.includes('/')) {
+    return command;
+  }
+  const segments = command.split('/');
+  const nextKey = createKeyDisambiguator();
+
+  return segments.map((segment, index) => {
+    const isLast = index === segments.length - 1;
+    if (isLast) {
+      return <Fragment key={nextKey(`seg:${segment.slice(0, 16)}`)}>{segment}</Fragment>;
+    }
+    const nextSegment = segments[index + 1] ?? '';
+    const shouldInsertBreak = nextSegment.length > 0;
+    return (
+      <Fragment key={nextKey(`seg:${segment.slice(0, 16)}`)}>
+        {segment}/
+        {shouldInsertBreak ? <wbr /> : null}
+      </Fragment>
+    );
+  });
+}
+
 export interface CommandProps {
   children: string;
   prompt?: string;
@@ -300,17 +317,18 @@ export interface CommandProps {
 
 export function Command({ children, prompt = '$' }: CommandProps): ReactElement {
   const normalized = normalizeSingleCommand(children);
+  const codeRef = useRef<HTMLElement | null>(null);
 
   return (
     <div className="dk-code dk-one">
       <pre>
-        <code>
+        <code ref={codeRef}>
           <span className="dk-l" data-prompt={prompt.length > 0 ? prompt : undefined}>
-            {normalized}
+            {renderBreakableCommand(normalized)}
           </span>
         </code>
       </pre>
-      <CopyButton text={normalized} label="Copy command" />
+      <CopyButton text={normalized} label="Copy command" fallbackRef={codeRef} />
     </div>
   );
 }
@@ -374,19 +392,20 @@ export function CodeBlock({
   const displayName = name ?? lang ?? '';
   const showHeader = displayName.length > 0 || copyText.length > 0;
   const nextLineKey = createKeyDisambiguator();
+  const codeRef = useRef<HTMLElement | null>(null);
 
   return (
     <div className="dk-code">
       {showHeader ? (
         <div className="dk-code-head">
           <span className="dk-code-name">{displayName}</span>
-          {copyText.length > 0 ? <CopyButton text={copyText} /> : null}
+          {copyText.length > 0 ? <CopyButton text={copyText} fallbackRef={codeRef} /> : null}
         </div>
       ) : null}
       {/* SPEC A5 + WCAG scrollable-region-focusable: multi-line scrolling code blocks take keyboard focus. */}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
       <pre tabIndex={0}>
-        <code>
+        <code ref={codeRef}>
           {lines
             ? lines.map((line, index) => {
                 const lineText = line.tokens.map((token) => token.text).join('');
@@ -493,6 +512,8 @@ export function Tabs({ sync, defaultIndex = 0, children }: TabsProps): ReactElem
   const initialIndex = clampTabIndex({ index: defaultIndex, count: tabs.length });
   const [localIndex, setLocalIndex] = useState(initialIndex);
   const tabButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tablistRef = useRef<HTMLDivElement | null>(null);
+  const inkRef = useRef<HTMLSpanElement | null>(null);
 
   const isClient = useSyncExternalStore(emptySubscribe, getClientTrue, getServerFalse);
 
@@ -538,6 +559,35 @@ export function Tabs({ sync, defaultIndex = 0, children }: TabsProps): ReactElem
     index: syncedIndex >= 0 ? syncedIndex : localIndex,
     count: tabs.length,
   });
+
+  useEffect(() => {
+    const ink = inkRef.current;
+    const activeButton = tabButtonRefs.current[activeIndex];
+    if (!ink || !activeButton) {
+      return;
+    }
+
+    const measure = (): void => {
+      ink.style.setProperty('--ink-x', `${String(activeButton.offsetLeft)}px`);
+      ink.style.setProperty('--ink-w', `${String(activeButton.offsetWidth)}px`);
+    };
+
+    measure();
+
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(activeButton);
+    const tablist = tablistRef.current;
+    if (tablist) {
+      observer.observe(tablist);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, [activeIndex]);
 
   const selectIndex = useCallback(
     (nextIndex: number) => {
@@ -587,7 +637,7 @@ export function Tabs({ sync, defaultIndex = 0, children }: TabsProps): ReactElem
 
   return (
     <div className="dk-tabs">
-      <div className="dk-tablist" role="tablist">
+      <div ref={tablistRef} className="dk-tablist" role="tablist">
         {tabs.map((tab, index) => {
           const isSelected = index === activeIndex;
           return (
@@ -610,6 +660,7 @@ export function Tabs({ sync, defaultIndex = 0, children }: TabsProps): ReactElem
             </button>
           );
         })}
+        <span ref={inkRef} className="dk-tab-ink" aria-hidden="true" />
       </div>
       {tabs.map((tab, index) => {
         const isSelected = index === activeIndex;
@@ -619,6 +670,7 @@ export function Tabs({ sync, defaultIndex = 0, children }: TabsProps): ReactElem
             id={`${baseId}-panel-${tab.value}`}
             role="tabpanel"
             aria-labelledby={`${baseId}-tab-${tab.value}`}
+            data-label={tab.label}
             hidden={isClient && !isSelected}
           >
             {tab.content}
@@ -637,6 +689,117 @@ export interface StepsProps {
 
 export function Steps({ children }: StepsProps): ReactElement {
   return <ol className="dk-steps">{children}</ol>;
+}
+
+/* ---------- Chain ---------- */
+
+export interface ChainItem {
+  icon?: IconName;
+  title: ReactNode;
+  description?: ReactNode;
+}
+
+export interface ChainProps {
+  items?: readonly ChainItem[];
+  className?: string;
+  children?: ReactNode;
+}
+
+function chainItemKeyBase(item: ChainItem): string {
+  const titlePart =
+    typeof item.title === 'string' || typeof item.title === 'number'
+      ? String(item.title).slice(0, 24)
+      : 'step';
+  return `${item.icon ?? 'arrow'}:${titlePart}`;
+}
+
+export function Chain({ items, className, children }: ChainProps): ReactElement {
+  const nextKey = createKeyDisambiguator();
+
+  return (
+    <ol className={joinClassNames({ base: 'dk-chain', extra: className })}>
+      {items?.map((item) => (
+        <li key={nextKey(chainItemKeyBase(item))}>
+          <span className="dk-chain-mark" aria-hidden="true">
+            <DocsIcon name={item.icon ?? 'arrow'} />
+          </span>
+          <b>{item.title}</b>
+          {item.description !== undefined ? <span>{item.description}</span> : null}
+        </li>
+      ))}
+      {children}
+    </ol>
+  );
+}
+
+/* ---------- ThemeImage ---------- */
+
+export interface ThemeImageProps {
+  lightSrc: string;
+  darkSrc: string;
+  lightAvifSrc?: string;
+  darkAvifSrc?: string;
+  width: number;
+  height: number;
+  alt: string;
+  className?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+export function ThemeImage({
+  lightSrc,
+  darkSrc,
+  lightAvifSrc,
+  darkAvifSrc,
+  width,
+  height,
+  alt,
+  className,
+  loading = 'lazy',
+}: ThemeImageProps): ReactElement {
+  const [eagerPreload, setEagerPreload] = useState(false);
+
+  useEffect(() => {
+    if (eagerPreload || loading === 'eager' || typeof window === 'undefined') {
+      return;
+    }
+    const handleThemeIntent = (): void => {
+      setEagerPreload(true);
+    };
+    window.addEventListener(THEME_INTENT_EVENT, handleThemeIntent, { once: true });
+    return () => {
+      window.removeEventListener(THEME_INTENT_EVENT, handleThemeIntent);
+    };
+  }, [eagerPreload, loading]);
+
+  const effectiveLoading: 'lazy' | 'eager' = eagerPreload ? 'eager' : loading;
+
+  return (
+    <span className={joinClassNames({ base: 'dk-pic', extra: className })}>
+      <picture data-for="light">
+        {lightAvifSrc ? <source type="image/avif" srcSet={lightAvifSrc} /> : null}
+        <img
+          src={lightSrc}
+          width={width}
+          height={height}
+          alt={alt}
+          loading={effectiveLoading}
+          decoding="async"
+        />
+      </picture>
+      <picture data-for="dark">
+        {darkAvifSrc ? <source type="image/avif" srcSet={darkAvifSrc} /> : null}
+        <img
+          src={darkSrc}
+          width={width}
+          height={height}
+          alt={alt}
+          loading={effectiveLoading}
+          decoding="async"
+        />
+      </picture>
+    </span>
+  );
 }
 
 /* ---------- Diagram ---------- */

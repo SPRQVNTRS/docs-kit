@@ -116,6 +116,7 @@ import {
   DocBlocks,
   RefPage,
   Callout,
+  Chain,
   Command,
   CodeBlock,
   Tabs,
@@ -125,6 +126,11 @@ import {
   DataTable,
   SearchDialog,
   ThemeToggle,
+  MotionToggle,
+  ThemeImage,
+  Topology,
+  TopologyNode,
+  TopologyZone,
 } from '@sprqvntrs/docs';
 
 export const siteShell = () => (
@@ -136,6 +142,7 @@ export const siteShell = () => (
       DocBlocks,
       RefPage,
       Callout,
+      Chain,
       Command,
       CodeBlock,
       Tabs,
@@ -145,6 +152,11 @@ export const siteShell = () => (
       DataTable,
       SearchDialog,
       ThemeToggle,
+      MotionToggle,
+      ThemeImage,
+      Topology,
+      TopologyNode,
+      TopologyZone,
     ].length}
   </div>
 );
@@ -188,16 +200,20 @@ export const siteShell = () => (
     );
     assert.match(css, /--dk-bg:/);
     assert.match(css, /--dk-accent:/);
+    assert.match(css, /--dk-play:/);
     assert.match(css, /\.dk-header/);
+    assert.match(css, /\.dk-topo/);
+    assert.match(css, /\.dk-motion/);
+    assert.match(css, /\.dk-pic/);
     assert.match(css, /\.dk-search/);
     // Site's own Tailwind utility still compiles alongside kit CSS
     assert.match(css, /\.max-w-4xl/);
 
-    // SPEC A8: Verify full kit client bundle (excluding React) stays compact.
+    // SPEC A8: Verify full kit client bundle (excluding React, including topology engine) stays compact.
     const jsBytes = await readFile(path.join(assetDir, jsFile));
     const gzipBytes = gzipSync(jsBytes).byteLength;
     assert.ok(
-      gzipBytes < 20 * 1024,
+      gzipBytes < 26 * 1024,
       `Expected lean kit client bundle without React, got ${gzipBytes} bytes gzip`,
     );
   } finally {

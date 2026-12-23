@@ -10,12 +10,12 @@ const CONTRACT_PATH = path.resolve(
   '../../packages/docs/dist/contract.css',
 );
 
-test('checkContrast passes all 74 WCAG pairs on the default @sprqvntrs/docs/contract.css', async () => {
+test('checkContrast passes all 86 WCAG pairs on the default @sprqvntrs/docs/contract.css', async () => {
   const contractCss = await readFile(CONTRACT_PATH, 'utf8');
   const result = checkContrast(contractCss, { contractCss });
   assert.equal(result.ok, true, JSON.stringify(result.failures, null, 2));
   assert.equal(result.missingTokens.length, 0);
-  assert.equal(result.checkedPairs, 74);
+  assert.equal(result.checkedPairs, 86);
 });
 
 test('checkContrast passes a custom accessible light-dark theme override', async () => {
@@ -45,19 +45,21 @@ test('checkContrast passes a custom accessible light-dark theme override', async
 `;
   const result = checkContrast(themeCss, { contractCss });
   assert.equal(result.ok, true, JSON.stringify(result.failures, null, 2));
-  assert.equal(result.checkedPairs, 74);
+  assert.equal(result.checkedPairs, 86);
 });
 
-test('checkContrast reports failing pairs when accent-text or border-strong lacks contrast', async () => {
+test('checkContrast reports failing pairs when accent-text, border-strong, or flow tones lack contrast', async () => {
   const contractCss = await readFile(CONTRACT_PATH, 'utf8');
   const brokenTheme = `
 :root {
   --dk-accent-text: light-dark(#d8b664, #9db8ff);
   --dk-border-strong: light-dark(#dddddd, #787b83);
+  --dk-flow-work: light-dark(#e5e5e5, #7ea2ff);
 }
 `;
   const result = checkContrast(brokenTheme, { contractCss });
   assert.equal(result.ok, false);
   assert.equal(result.failures.some((f) => f.mode === 'light' && f.token === '--dk-accent-text'), true);
   assert.equal(result.failures.some((f) => f.mode === 'light' && f.token === '--dk-border-strong'), true);
+  assert.equal(result.failures.some((f) => f.mode === 'light' && f.token === '--dk-flow-work'), true);
 });

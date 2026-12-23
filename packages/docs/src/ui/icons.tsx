@@ -199,6 +199,72 @@ export const DEFAULT_ICONS: Readonly<Record<IconName, DocsIconRenderer>> = {
       <path d="M9.5 9.5V19.5" />
     </SvgFrame>
   ),
+  play: ({ className }) => (
+    <SvgFrame className={className}>
+      <path d="M7.5 5.5L18.5 12L7.5 18.5Z" />
+    </SvgFrame>
+  ),
+  pause: ({ className }) => (
+    <SvgFrame className={className}>
+      <rect x="6.5" y="5" width="3.5" height="14" />
+      <rect x="14" y="5" width="3.5" height="14" />
+    </SvgFrame>
+  ),
+  halt: ({ className }) => (
+    <SvgFrame className={className}>
+      <path d="M8.25 3.5H15.75L20.5 8.25V15.75L15.75 20.5H8.25L3.5 15.75V8.25Z" />
+      <path d="M8.5 12H15.5" />
+    </SvgFrame>
+  ),
+  person: ({ className }) => (
+    <SvgFrame className={className}>
+      <circle cx="12" cy="7.5" r="3.5" />
+      <path d="M5 20V16.5L8 14H16L19 16.5V20" />
+    </SvgFrame>
+  ),
+  phone: ({ className }) => (
+    <SvgFrame className={className}>
+      <rect x="6.5" y="3" width="11" height="18" />
+      <path d="M10 6H14" />
+      <path d="M10.5 18H13.5" />
+    </SvgFrame>
+  ),
+  qr: ({ className }) => (
+    <SvgFrame className={className}>
+      <rect x="4" y="4" width="6" height="6" />
+      <rect x="14" y="4" width="6" height="6" />
+      <rect x="4" y="14" width="6" height="6" />
+      <path d="M14 14H17V17H14Z" />
+      <path d="M19.5 14V19.5H14" />
+    </SvgFrame>
+  ),
+  globe: ({ className }) => (
+    <SvgFrame className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12H20.5" />
+      <path d="M12 3.5C9.5 6.2 8.5 9 8.5 12C8.5 15 9.5 17.8 12 20.5C14.5 17.8 15.5 15 15.5 12C15.5 9 14.5 6.2 12 3.5Z" />
+    </SvgFrame>
+  ),
+  gear: ({ className }) => (
+    <SvgFrame className={className}>
+      <circle cx="12" cy="12" r="3.25" />
+      <path d="M10.5 3.5H13.5L14.25 6.2L16.5 7.15L18.95 5.75L21.05 7.85L19.65 10.3L20.6 12.55L20.5 13.5L19.65 13.7L21.05 16.15L18.95 18.25L16.5 16.85L14.25 17.8L13.5 20.5H10.5L9.75 17.8L7.5 16.85L5.05 18.25L2.95 16.15L4.35 13.7L3.4 11.45L4.35 10.3L2.95 7.85L5.05 5.75L7.5 7.15L9.75 6.2Z" />
+    </SvgFrame>
+  ),
+  send: ({ className }) => (
+    <SvgFrame className={className}>
+      <path d="M3.5 11L20.5 4L14 20.5L11 13Z" />
+      <path d="M20.5 4L11 13" />
+    </SvgFrame>
+  ),
+  script: ({ className }) => (
+    <SvgFrame className={className}>
+      <path d="M5.5 3.5H14.5L18.5 7.5V20.5H5.5Z" />
+      <path d="M14.5 3.5V7.5H18.5" />
+      <path d="M9 12L11 14L9 16" />
+      <path d="M13 16H15.5" />
+    </SvgFrame>
+  ),
 };
 
 export function DocsIcon({ name, className }: DocsIconProps): ReactNode {

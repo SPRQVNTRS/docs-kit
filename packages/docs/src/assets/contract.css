@@ -95,15 +95,30 @@
     --dk-gutter: clamp(16px, 4vw, 40px);
     --dk-tap: 36px;                                      /* 44px on a coarse pointer, set below */
 
-    /* Motion. The kit sets all three durations to 0ms under reduced motion. */
+    /* Diagrams. The three flow tones are marks, not words, and must reach 3:1 on bg and surface. */
+    --dk-line: var(--dk-border-strong);                  /* a connector at rest */
+    --dk-flow-work: var(--dk-accent);                    /* a job or a request travels */
+    --dk-flow-data: var(--dk-info);                      /* a result or a record comes back */
+    --dk-flow-human: var(--dk-warn);                     /* a person decides */
+    --dk-topo-gap: 44px;                                 /* channel between two columns of nodes */
+    --dk-topo-lane: 12px;                                /* distance of two lines in one channel */
+    --dk-lift: 0 10px 24px -14px light-dark(rgb(20 22 28 / 0.45), rgb(0 0 0 / 0.9));
+
+    /* Motion. Everything here is 0 under reduced motion, and no loop runs. */
     --dk-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-    --dk-dur-1: 120ms;                                   /* color, border */
+    --dk-dur-1: 120ms;                                   /* color, border, lift */
     --dk-dur-2: 200ms;                                   /* dialog, tab ink */
     --dk-dur-3: 280ms;                                   /* drawer, page change */
+    --dk-dur-4: 520ms;                                   /* reveal on scroll, a node lights up */
+    --dk-rise: 14px;                                     /* how far a reveal travels */
+    --dk-stagger: 70ms;                                  /* delay from one item to the next */
+    --dk-step-dur: 3200ms;                               /* one step of a flow that plays by itself */
+    --dk-play: running;                                  /* every loop names it: animation: name 3s infinite var(--dk-play) */
   }
+  [data-calm], [data-paused], [data-away] { --dk-play: paused; }   /* the reader stopped all motion, stopped one figure, or it is off screen */
 
   @media (pointer: coarse) { :where(:root) { --dk-tap: 44px; } }
   @media (prefers-reduced-motion: reduce) {
-    :where(:root) { --dk-dur-1: 0ms; --dk-dur-2: 0ms; --dk-dur-3: 0ms; }
+    :where(:root) { --dk-dur-1: 0ms; --dk-dur-2: 0ms; --dk-dur-3: 0ms; --dk-dur-4: 0ms; --dk-rise: 0px; --dk-stagger: 0ms; }
   }
 }

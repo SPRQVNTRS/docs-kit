@@ -33,7 +33,7 @@
   .dk-brand { display: inline-flex; align-items: center; gap: 10px; min-height: var(--dk-tap); color: var(--dk-text); text-decoration: none; font: var(--dk-display-weight) 1.125rem/1 var(--dk-font-display); }
   .dk-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border: 1px solid var(--dk-border); border-radius: var(--dk-radius); color: var(--dk-text-muted); font: 500 var(--dk-text-xs)/1 var(--dk-font-mono); text-decoration: none; }
   a.dk-pill:hover { border-color: var(--dk-accent); color: var(--dk-text); }
-  @media (max-width: 359px) { .dk-header .dk-pill { display: none; } }   /* the drawer shows the version too */
+  @media (max-width: 379px) { .dk-header .dk-pill { display: none; } }   /* the drawer shows the version too */
   .dk-header-nav { display: none; gap: 4px; margin-left: 12px; }
   .dk-header-nav a { display: inline-flex; align-items: center; min-height: var(--dk-tap); padding: 0 12px; color: var(--dk-text-muted); font-size: var(--dk-text-sm); font-weight: 500; text-decoration: none; }
   .dk-header-nav a:hover, .dk-header-nav a[aria-current] { color: var(--dk-text); }
@@ -107,12 +107,13 @@
   .dk-prose h3:not([class]) { margin-top: 1.9em; font: 650 var(--dk-h3)/1.35 var(--dk-font-body); }
   .dk-prose h4:not([class]) { margin-top: 1.6em; font: 650 var(--dk-h4)/1.4 var(--dk-font-body); }
   .dk-prose :is(h2, h3, h4) + * { margin-top: 0.65em; }
+  .dk-figure .dk-figure-head > * { margin-top: 0; }
   .dk-prose a:not([class]) { color: var(--dk-link); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--dk-link) 50%, transparent); text-underline-offset: 3px; }
   .dk-prose a:not([class]):hover { text-decoration-color: currentColor; }
   .dk-prose :is(ul, ol):not([class]) { padding-left: 1.35em; }
-  .dk-prose li + li { margin-top: 0.35em; }
+  .dk-prose :is(ul, ol):not([class]) > li + li { margin-top: 0.35em; }
   .dk-prose li::marker { color: var(--dk-text-muted); }
-  :is(.dk-prose, .dk-callout, .dk-ref, .dk-lede) :not(pre) > code { padding: 0.1em 0.36em; border: 1px solid var(--dk-border); border-radius: calc(var(--dk-radius) / 2); background: var(--dk-inset); font: 0.88em/1.4 var(--dk-font-mono); overflow-wrap: anywhere; }
+  :is(.dk-prose, .dk-callout, .dk-ref, .dk-lede) :not(pre) > code { padding: 0.1em 0.36em; border: 1px solid var(--dk-border); border-radius: calc(var(--dk-radius) / 2); background: var(--dk-inset); font: 0.88em/1.4 var(--dk-font-mono); overflow-wrap: anywhere; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .dk-prose :is(h2, h3, h4) code { border: 0; padding: 0; background: none; font-size: 0.9em; }
   .dk-anchor { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; vertical-align: -6px; color: var(--dk-text-muted); opacity: 0; transition: opacity var(--dk-dur-1); }
   .dk-anchor .dk-ico { width: 15px; height: 15px; }
@@ -132,11 +133,12 @@
   .dk-copy [data-when="done"], .dk-copy[data-done] [data-when="idle"] { display: none; }
   .dk-copy[data-done] [data-when="done"] { display: inline-flex; align-items: center; gap: 6px; }
   /* The prompt is generated content, so neither a selection nor the copy button can take it. */
-  .dk-l[data-prompt]::before { content: attr(data-prompt) " "; color: var(--dk-text-muted); user-select: none; }
+  .dk-l[data-prompt]::before { content: attr(data-prompt) "\a0"; color: var(--dk-text-muted); user-select: none; }
   .dk-l[data-out] { color: var(--dk-text-muted); }
   .dk-one { display: flex; align-items: center; }
   /* A single command wraps, so the reader sees all of it. The copied text has no line break. */
   .dk-one pre { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dk-one .dk-t-flag { white-space: nowrap; }   /* a flag never breaks after its dashes */
   .dk-one .dk-l { display: block; padding-left: 2ch; text-indent: -2ch; }
   .dk-one .dk-copy { flex-shrink: 0; align-self: stretch; border-left: 1px solid var(--dk-border); }
   .dk-t-comment { color: var(--dk-syn-comment); }
@@ -155,6 +157,11 @@
   .dk-tab:focus-visible { outline-offset: -3px; }
   .dk-tab[aria-selected="true"] { color: var(--dk-accent-text); font-weight: 650; }
   .dk-tab[aria-selected="true"]::before { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--dk-accent); }
+  /* With JavaScript one ink line slides between the tabs. Without it, each tab draws its own. */
+  .dk-tablist { position: relative; }
+  .dk-tab-ink { position: absolute; left: 0; bottom: 0; width: var(--ink-w, 0); height: 2px; background: var(--dk-accent); transform: translateX(var(--ink-x, 0)); transition: transform var(--dk-dur-3) var(--dk-ease), width var(--dk-dur-3) var(--dk-ease); }
+  .dk-tablist:has(.dk-tab-ink) .dk-tab::before { display: none; }
+  [role="tabpanel"]:not([hidden]) { animation: dk-in var(--dk-dur-3) var(--dk-ease); }
   .dk-tabs { border: 1px solid var(--dk-border); border-radius: var(--dk-radius); background: var(--dk-inset); }
   .dk-tabs .dk-code { border: 0; background: transparent; }
 
@@ -200,7 +207,144 @@
   .dk-figure { margin: 0; border: 1px solid var(--dk-border); border-radius: var(--dk-radius); background: var(--dk-surface); }
   .dk-figure-scroll { padding: 20px; overflow-x: auto; }
   .dk-figure svg { width: 100%; height: auto; min-width: var(--dk-figure-min, 0); }
-  .dk-figure figcaption { padding: 10px 16px; border-top: 1px solid var(--dk-border); color: var(--dk-text-muted); font-size: var(--dk-text-sm); }
+  .dk-figure figcaption { padding: 12px 16px; border-top: 1px solid var(--dk-border); color: var(--dk-text-muted); font-size: var(--dk-text-sm); line-height: 1.5; text-wrap: pretty; }
+  .dk-figure-head { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--dk-border); }
+  .dk-figure-title { flex: 1; min-width: 0; margin: 0; font: var(--dk-display-weight) 1.0625rem/1.3 var(--dk-font-display); }
+  .dk-figure-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .dk-play .dk-ico { width: 16px; height: 16px; }
+  :is(.dk-play, .dk-motion) [data-when] { display: none; align-items: center; gap: 8px; }
+  :is(.dk-play, .dk-motion)[data-now="play"] [data-when="play"], :is(.dk-play, .dk-motion)[data-now="pause"] [data-when="pause"] { display: inline-flex; }
+  /* The switch for all motion: in the header, and in the drawer on a phone. */
+  .dk-header .dk-motion { display: none; } @media (min-width: 640px) { .dk-header .dk-motion { display: inline-flex; } .dk-drawer .dk-motion { display: none; } }
+  .dk-drawer .dk-motion { margin: 0 10px 32px; }
+  [data-calm] .dk-play { display: none; }
+  @media (prefers-reduced-motion: reduce) { .dk-play, .dk-header .dk-motion, .dk-drawer .dk-motion { display: none; } }   /* nothing moves, so nothing to stop */
+  /* A choice of a few views. Buttons, so each one is in the tab order and says if it is pressed. */
+  .dk-seg { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--dk-border); }
+  .dk-seg .dk-chip { transition: background-color var(--dk-dur-1), border-color var(--dk-dur-1), color var(--dk-dur-1); }
+  .dk-seg .dk-chip:hover { border-color: var(--dk-accent); color: var(--dk-text); }
+
+  /* ---------- Topology: real HTML nodes on a grid, measured lines between them (topology.js) ---------- */
+  .dk-figure-body { container-type: inline-size; }
+  .dk-topo { --topo-layout: narrow; --gap: 18px; --lane: 5px; position: relative; display: grid; min-width: 0; margin: 14px 10px; }
+  @container (min-width: 600px) { .dk-topo { --topo-layout: wide; --gap: var(--dk-topo-gap); --lane: var(--dk-topo-lane); margin: 20px; } }
+  .dk-zone { position: relative; min-width: 0; border: 1px solid var(--dk-border); border-radius: var(--dk-radius); background: color-mix(in srgb, var(--dk-raised) 45%, transparent); }
+  .dk-zone[data-kind="open"] { border-style: dashed; background: none; }
+  .dk-zone-label { position: relative; z-index: 2; margin: 0; padding: 7px 0 6px; color: var(--dk-text-muted); font-size: var(--dk-text-xs); font-weight: 600; line-height: 1.3; }
+  .dk-node { position: relative; z-index: 2; display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; min-height: 60px; padding: 8px 4px; border: 1px solid var(--dk-border-strong); border-radius: var(--dk-radius); background: var(--dk-surface); color: var(--dk-text); text-align: center; text-decoration: none; transition: border-color var(--dk-dur-4), box-shadow var(--dk-dur-4), background-color var(--dk-dur-4), transform var(--dk-dur-1) var(--dk-ease); }
+  .dk-node > .dk-ico { width: 20px; height: 20px; color: var(--dk-text-muted); transition: color var(--dk-dur-4); }
+  .dk-node b { max-width: 100%; font-size: 0.78rem; font-weight: 650; line-height: 1.22; }
+  .dk-node small { display: none; color: var(--dk-text-muted); font-size: 0.8125rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .dk-node code { font: 0.72rem/1.3 var(--dk-font-mono); letter-spacing: -0.01em; white-space: nowrap; } .dk-node b code { font-size: 0.94em; letter-spacing: 0; }
+  @container (min-width: 600px) {
+    .dk-node { grid-template-columns: 24px minmax(0, 1fr); justify-items: start; gap: 1px 11px; min-height: 64px; padding: 10px 12px; text-align: left; }
+    .dk-node > .dk-ico { width: 24px; height: 24px; grid-row: 1 / span 2; align-self: center; }
+    .dk-node b { font-size: 0.95rem; }
+    .dk-node:not(:has(small)) b { grid-row: 1 / span 2; }
+    .dk-node small { display: block; }
+  }
+  a.dk-node:hover { border-color: var(--dk-accent); box-shadow: var(--dk-lift); transform: translateY(-2px); }
+  .dk-node[data-on] { border-color: var(--tone, var(--dk-accent)); background: color-mix(in srgb, var(--tone, var(--dk-accent)) 10%, var(--dk-surface)); box-shadow: 0 0 0 1px var(--tone, var(--dk-accent)), 0 0 26px -6px var(--tone, var(--dk-accent)); }
+  .dk-node[data-on] > .dk-ico, a.dk-node:hover > .dk-ico { color: var(--dk-text); }
+  .dk-node[data-kind="sealed"] { outline: 1px dashed var(--dk-border-strong); outline-offset: -6px; }
+  .dk-topo-lines { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .dk-edge { --tone: var(--dk-flow-work); }
+  .dk-edge[data-tone="data"], .dk-node[data-tone="data"] { --tone: var(--dk-flow-data); }
+  .dk-edge[data-tone="human"], .dk-node[data-tone="human"] { --tone: var(--dk-flow-human); }
+  .dk-edge path { fill: none; stroke-linejoin: round; transition: opacity var(--dk-dur-2); }
+  .dk-edge-base { stroke: var(--dk-line); stroke-width: 1.2; opacity: 0.6; }
+  .dk-edge-live { stroke: var(--tone); stroke-width: 2; opacity: 0; }
+  .dk-edge .dk-edge-tip { fill: var(--tone); opacity: 0; }
+  .dk-edge-pip, .dk-edge-halo { stroke: var(--tone); stroke-linecap: round; stroke-dasharray: 0.01 99.99; opacity: 0; }   /* one light per line */
+  .dk-edge-pip { stroke-width: 7; } .dk-edge-halo { stroke-width: 15; }
+  .dk-edge[data-state="past"] .dk-edge-live { opacity: 0.35; }   /* a finished step keeps its line but loses its arrow: only one arrow at a time */
+  .dk-edge:is([data-state="now"], [data-state="on"], [data-near]) :is(.dk-edge-live, .dk-edge-tip) { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .dk-edge:is([data-state="now"], [data-state="on"]) .dk-edge-live { stroke-dasharray: 7 5; animation: dk-dash 900ms linear infinite var(--dk-play); }
+    .dk-edge:is([data-state="now"], [data-state="on"]) .dk-edge-pip { opacity: 1; animation: dk-pip var(--pip-dur, 2s) linear infinite var(--dk-play); }
+    .dk-edge:is([data-state="now"], [data-state="on"]) .dk-edge-halo { opacity: 0.28; animation: dk-pip var(--pip-dur, 2s) linear infinite var(--dk-play); }
+  }
+  .dk-edge-word { position: absolute; z-index: 2; color: var(--dk-text-muted); font: 500 0.75rem/1.3 var(--dk-font-mono); transform: translate(-50%, calc(-100% - 7px)); white-space: nowrap; pointer-events: none; }
+  .dk-edge-word[data-upright] { transform: translate(12px, -50%); }
+
+  /* A chart with flows shows one flow at a time. All other lines almost go away. */
+  .dk-topo[data-flowing] .dk-edge .dk-edge-base { opacity: 0.32; }
+  .dk-topo[data-flowing] .dk-edge[data-state] .dk-edge-base { opacity: 0.75; }
+
+  /* A block: one part of the system, with a few plain lines inside. Use one block where a chart would need many small boxes. */
+  .dk-node[data-kind="block"] { grid-template-columns: 26px minmax(0, 1fr); justify-items: stretch; align-content: start; gap: 10px 12px; padding: 14px 16px; text-align: left; }
+  .dk-node[data-kind="block"] > .dk-ico { grid-row: auto; width: 26px; height: 26px; align-self: center; color: var(--dk-accent-text); }
+  .dk-node[data-kind="block"] > b { grid-row: auto; align-self: center; font: var(--dk-display-weight) 1.125rem/1.2 var(--dk-font-display); }
+  .dk-node-items { grid-column: 1 / -1; display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .dk-node-items li { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; align-items: center; margin-inline: -7px; padding: 6px 7px; border: 1px solid transparent; color: var(--dk-text); font-size: 0.975rem; line-height: 1.3; transition: background-color var(--dk-dur-4), border-color var(--dk-dur-4); }
+  .dk-node-items .dk-ico { width: 20px; height: 20px; color: var(--dk-text-muted); transition: color var(--dk-dur-4); }
+  .dk-node-items small { display: block; grid-column: 2; font-size: 0.8125rem; }
+  .dk-node-items li[data-on] { --tone: var(--dk-flow-work); border-color: var(--tone); background: color-mix(in srgb, var(--tone) 18%, transparent); }
+  .dk-node-items li[data-tone="data"] { --tone: var(--dk-flow-data); } .dk-node-items li[data-tone="human"] { --tone: var(--dk-flow-human); }
+  .dk-node-items li[data-on] :is(.dk-ico, small) { color: var(--dk-text); }
+
+  /* The steps of a flow, in words: three or four short ones on one strip. The diagram never says something that is not here too. */
+  .dk-figure-head .dk-seg { flex: 1; padding: 0; border: 0; }
+  .dk-figure-head:has(> .dk-seg) { align-items: flex-start; padding: 12px 8px 12px 16px; }
+  .dk-flows { display: grid; padding: 8px; border-top: 1px solid var(--dk-border); }
+  .dk-flow { grid-area: 1 / 1; display: grid; align-content: start; gap: 2px 8px; min-width: 0; margin: 0; padding: 0; list-style: none; counter-reset: flow; }
+  [data-js] .dk-flow:not([data-on]) { visibility: hidden; }
+  /* Without JavaScript nothing stays hidden, and no button is dead. The theme script in <head> sets data-js before the first paint. */
+  :root:not([data-js]) {
+    .dk-flow { grid-area: auto; grid-auto-flow: row; }
+    .dk-flow::before { content: attr(aria-label); display: block; padding: 10px 10px 4px; font-weight: 650; }
+    .dk-flow-step { color: var(--dk-text); cursor: auto; }
+    :is([role="tabpanel"], [data-said])[hidden] { display: block !important; }
+    [role="tabpanel"] + [role="tabpanel"] { border-top: 1px solid var(--dk-border); }
+    :is(.dk-play, .dk-seg, .dk-figure-head:has(> .dk-seg), .dk-tablist, .dk-menu-btn, .dk-copy, [data-copy], [data-copy-page], [data-open], [data-theme-toggle], .dk-motion) { display: none !important; }
+    .dk-flows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); border-top: 1px solid var(--dk-border); }
+    [role="tabpanel"]::before { content: attr(data-label); display: block; padding: 12px 16px 0; color: var(--dk-text-muted); font-size: var(--dk-text-sm); font-weight: 600; }
+  }
+  .dk-flow li { counter-increment: flow; min-width: 0; }
+  .dk-flow-step { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; height: 100%; min-height: 48px; padding: 9px 10px; border: 1px solid transparent; border-radius: var(--dk-radius); background: none; color: var(--dk-text-muted); font: 400 1rem/1.35 var(--dk-font-body); text-align: left; cursor: pointer; transition: color var(--dk-dur-2), background-color var(--dk-dur-2), border-color var(--dk-dur-2); }
+  .dk-flow-step::before { content: counter(flow); display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--dk-border-strong); border-radius: calc(var(--dk-radius) / 2); font: 600 0.8125rem/1 var(--dk-font-mono); }
+  .dk-flow-step:hover { color: var(--dk-text); border-color: var(--dk-border); }
+  .dk-flow-step[data-state="past"], .dk-flow-step[data-state="on"] { color: var(--dk-text); }
+  .dk-flow-step[data-state="now"] { border-color: var(--dk-border-strong); background: var(--dk-raised); color: var(--dk-text); }
+  .dk-flow-step[data-state="now"]::before { border-color: var(--dk-accent); background: var(--dk-accent); color: var(--dk-on-accent); }
+  .dk-flow-step code { font: 0.9em/1.4 var(--dk-font-mono); overflow-wrap: anywhere; }
+  @container (min-width: 720px) { .dk-flow { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+  .dk-legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0 16px 14px; list-style: none; color: var(--dk-text-muted); font-size: var(--dk-text-xs); }
+  .dk-legend li { --tone: var(--dk-flow-work); display: inline-flex; align-items: center; gap: 8px; }
+  .dk-legend li::before { content: ""; width: 22px; height: 0; border-top: 3px solid var(--tone); }
+  .dk-legend [data-tone="data"] { --tone: var(--dk-flow-data); } .dk-legend [data-tone="human"] { --tone: var(--dk-flow-human); }
+
+  /* A short chain of steps, side by side when there is room */
+  .dk-chain { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0; padding: 0; list-style: none; counter-reset: chain; }
+  .dk-chain li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px; }
+  .dk-chain-mark { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--dk-border-strong); border-radius: var(--dk-radius); background: var(--dk-inset); color: var(--dk-accent-text); }
+  .dk-chain-mark .dk-ico { width: 24px; height: 24px; }
+  .dk-chain b { font-weight: 650; line-height: 1.4; } .dk-chain span:not([class]) { color: var(--dk-text-muted); font-size: 0.95rem; line-height: 1.45; }
+  .dk-chain li + li::before { content: ""; position: absolute; left: 21px; top: -16px; height: 14px; border-left: 2px dashed var(--dk-accent); }
+  @container (min-width: 720px) {
+    .dk-chain { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 28px; }
+    .dk-chain li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; }
+    .dk-chain-mark { grid-row: auto; margin-bottom: 8px; }
+    .dk-chain li + li::before { left: auto; right: calc(100% - 0px); top: 22px; width: 28px; height: 0; border-left: 0; border-top: 2px dashed var(--dk-accent); }
+    .dk-chain li:not(:last-child)::after { content: ""; position: absolute; left: 52px; right: 0; top: 22px; border-top: 2px dashed var(--dk-accent); }
+  }
+
+  /* ---------- A picture with a light and a dark twin. Both have the same size, so nothing jumps. ---------- */
+  .dk-pic { display: block; position: relative; }
+  .dk-pic img { display: block; width: 100%; height: auto; }
+  .dk-pic [data-for="dark"] { display: none; }
+  :where([data-theme="dark"]) .dk-pic [data-for="dark"] { display: block; }
+  :where([data-theme="dark"]) .dk-pic [data-for="light"] { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme="light"])) .dk-pic [data-for="dark"] { display: block; }
+    :where(:root:not([data-theme="light"])) .dk-pic [data-for="light"] { display: none; }
+  }
+
+  /* ---------- Reveal on scroll. Only when the script runs, and only for what is below the fold. ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion] [data-reveal]:not([data-in]) { opacity: 0; transform: translateY(var(--dk-rise)); }
+    [data-motion] [data-reveal][data-in="late"] { transition: opacity var(--dk-dur-4) var(--dk-ease), transform var(--dk-dur-4) var(--dk-ease); transition-delay: calc(var(--i, 0) * var(--dk-stagger)); }
+  }
 
   /* ---------- Generated reference ---------- */
   /* The bar is one row at every width, so its height is known and jump targets can clear it. */
@@ -239,12 +383,22 @@
   dialog.dk-drawer { border: 0; border-right: 1px solid var(--dk-border); }
   dialog::backdrop { background: var(--dk-scrim); }
   .dk-drawer { position: fixed; inset: 0 auto 0 0; width: min(320px, 88vw); height: 100dvh; max-height: none; margin: 0; background: var(--dk-surface); overflow-y: auto; overscroll-behavior: contain; }
-  .dk-drawer[open] { animation: dk-slide var(--dk-dur-3) var(--dk-ease); }
+  /* Dialogs move in and out. A browser without @starting-style just opens them. */
+  dialog.dk-drawer, dialog.dk-search { transition: transform var(--dk-dur-3) var(--dk-ease), opacity var(--dk-dur-2), overlay var(--dk-dur-3) allow-discrete, display var(--dk-dur-3) allow-discrete; }
+  dialog::backdrop { opacity: 0; transition: opacity var(--dk-dur-3), overlay var(--dk-dur-3) allow-discrete, display var(--dk-dur-3) allow-discrete; }
+  dialog[open]::backdrop { opacity: 1; }
+  dialog.dk-drawer:not([open]) { transform: translateX(-100%); }
+  dialog.dk-search:not([open]) { opacity: 0; transform: translateY(-12px) scale(0.985); }
+  @starting-style {
+    dialog[open]::backdrop { opacity: 0; }
+    dialog.dk-drawer[open] { transform: translateX(-100%); }
+    dialog.dk-search[open] { opacity: 0; transform: translateY(-12px) scale(0.985); }
+  }
   .dk-drawer-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: var(--dk-header-h); padding: env(safe-area-inset-top) 10px 0 16px; background: var(--dk-surface); border-bottom: 1px solid var(--dk-border); }
   .dk-drawer .dk-nav { padding: 14px 10px 40px; }
 
   .dk-search { width: min(680px, calc(100vw - 32px)); max-width: none; max-height: min(640px, 80dvh); margin: 10dvh auto auto; border: 1px solid var(--dk-border-strong); border-radius: calc(var(--dk-radius) * 1.5); background: var(--dk-surface); box-shadow: var(--dk-shadow-pop); overflow: hidden; }
-  .dk-search[open] { display: flex; flex-direction: column; animation: dk-drop var(--dk-dur-2) var(--dk-ease); }
+  .dk-search[open] { display: flex; flex-direction: column; }
   .dk-search-top { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--dk-border); background: var(--dk-inset); }
   .dk-search-top > .dk-ico { color: var(--dk-accent-text); }
   .dk-search-input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--dk-text); font: 400 1.0625rem/1.4 var(--dk-font-body); outline: none; }
@@ -273,12 +427,13 @@
   .dk-footer a { display: inline-flex; align-items: center; min-height: var(--dk-tap); color: inherit; text-decoration: none; }
   .dk-footer a:hover { color: var(--dk-text); text-decoration: underline; }
 
-  @keyframes dk-slide { from { transform: translateX(-100%); } }
-  @keyframes dk-drop { from { opacity: 0; transform: translateY(-10px); } }
+  @keyframes dk-in { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes dk-dash { to { stroke-dashoffset: -24; } }
+  @keyframes dk-pip { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
 
   @media (forced-colors: active) {
     .dk-nav a[aria-current="page"], .dk-hit[aria-selected="true"], .dk-chip[aria-pressed="true"] { border-color: Highlight; }
     .dk-nav a::before, .dk-toc a::before, .dk-tab::before { forced-color-adjust: none; background: Highlight !important; }
   }
-  @media print { .dk-header, .dk-side, .dk-toc, .dk-toc-fold, .dk-pager, .dk-copy, .dk-page-tools, .dk-footer { display: none; } .dk-shell { display: block; } }
+  @media print { [data-reveal] { opacity: 1 !important; transform: none !important; } .dk-flow { visibility: visible !important; grid-area: auto !important; } .dk-header, .dk-side, .dk-toc, .dk-toc-fold, .dk-pager, .dk-copy, .dk-page-tools, .dk-footer { display: none; } .dk-shell { display: block; } }
 }

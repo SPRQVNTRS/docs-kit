@@ -56,6 +56,13 @@ const TEXT_AND_TONE_TOKENS = [
   '--dk-danger',
 ] as const;
 const CONTROL_TOKENS = ['--dk-border-strong', '--dk-accent'] as const;
+const FLOW_TOKENS = ['--dk-flow-work', '--dk-flow-data', '--dk-flow-human'] as const;
+const FLOW_GROUNDS = ['--dk-bg', '--dk-surface'] as const;
+const DEFAULT_FLOW_FALLBACKS: readonly { token: string; target: string }[] = [
+  { token: '--dk-flow-work', target: '--dk-accent' },
+  { token: '--dk-flow-data', target: '--dk-info' },
+  { token: '--dk-flow-human', target: '--dk-warn' },
+];
 
 interface ParsedCssVarSets {
   root: Record<string, string>;
@@ -606,6 +613,15 @@ export function checkContrast(
     ...themeSets.dark,
   };
 
+  for (const fallback of DEFAULT_FLOW_FALLBACKS) {
+    if (lightVars[fallback.token] === undefined && lightVars[fallback.target] !== undefined) {
+      lightVars[fallback.token] = `var(${fallback.target})`;
+    }
+    if (darkVars[fallback.token] === undefined && darkVars[fallback.target] !== undefined) {
+      darkVars[fallback.token] = `var(${fallback.target})`;
+    }
+  }
+
   const missingTokens: string[] = [];
   for (const token of TIER1_TOKENS) {
     const hasLight = lightVars[token] !== undefined;
@@ -627,6 +643,11 @@ export function checkContrast(
     }
   }
   pairs.push({ fgToken: '--dk-on-accent', bgToken: '--dk-accent', required: 4.5 });
+  for (const fgToken of FLOW_TOKENS) {
+    for (const bgToken of FLOW_GROUNDS) {
+      pairs.push({ fgToken, bgToken, required: 3.0 });
+    }
+  }
 
   const failures: ContrastFailure[] = [];
   let checkedPairs = 0;

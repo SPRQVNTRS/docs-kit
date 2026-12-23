@@ -3,6 +3,7 @@ export { extractCopyableCode, highlightCode, type HighlightCodeOptions } from '.
 export {
   checkContentGates,
   checkLinks,
+  checkMotionLoops,
   type CheckContentGatesOptions,
   type CheckLinksOptions,
 } from './links.js';
@@ -25,6 +26,7 @@ export {
   type ParseRefPageOptions,
 } from './reference.js';
 export { buildSearchIndex, type BuildSearchIndexOptions } from './search-index.js';
+export { checkTopologySpec, type CheckTopologySpecOptions } from './topology-check.js';
 export {
   appendFrozenSemanticHits,
   highlightMatches,
@@ -70,6 +72,8 @@ export type {
   ModelField,
   ModelItem,
   ModelRefPage,
+  MotionLoopCheckResult,
+  MotionLoopViolation,
   ParsedDoc,
   RefExample,
   RefGroup,
@@ -85,5 +89,14 @@ export type {
   SemanticHit,
   SemanticResponse,
   TocItem,
+  TopologyCheckResult,
+  TopologyCheckRule,
+  TopologyCheckViolation,
+  TopologyEdgeSpec,
+  TopologyFlow,
+  TopologyRoute,
+  TopologySpec,
+  TopologyStep,
+  TopologyTone,
   VectorEntry,
 } from '../shared/types.js';

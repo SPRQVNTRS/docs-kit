@@ -54,7 +54,17 @@ export type IconName =
   | 'arrow'
   | 'page'
   | 'hash'
-  | 'table';
+  | 'table'
+  | 'play'
+  | 'pause'
+  | 'halt'
+  | 'person'
+  | 'phone'
+  | 'qr'
+  | 'globe'
+  | 'gear'
+  | 'send'
+  | 'script';
 
 export type Block =
   | { kind: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; text: string; id: string; spans: Inline[] }
@@ -200,6 +210,7 @@ export interface DocsConfig {
   footerLinks?: FooterLink[];
   footerNote?: string;
   themeStorageKey?: string;
+  motionStorageKey?: string;
   recentStorageKey?: string;
   sidebarStorageKey?: string;
 }
@@ -450,4 +461,58 @@ export interface ContentGateViolation {
 export interface ContentGateResult {
   ok: boolean;
   violations: ContentGateViolation[];
+}
+
+export type TopologyTone = 'work' | 'data' | 'human';
+export type TopologyRoute = string[];
+export type TopologyEdgeSpec = TopologyRoute | { wide: TopologyRoute; narrow: TopologyRoute };
+
+export interface TopologyStep {
+  e: string[];
+  nodes: string[];
+  tone?: TopologyTone;
+  text: string;
+}
+
+export interface TopologyFlow {
+  name: string;
+  steps: TopologyStep[];
+}
+
+export interface TopologySpec {
+  guides?: Record<string, string[]>;
+  edges: Record<string, TopologyEdgeSpec>;
+  flows?: TopologyFlow[];
+  tones?: Record<string, TopologyTone>;
+  words?: Record<string, string>;
+}
+
+export type TopologyCheckRule =
+  | 'max-nodes'
+  | 'min-steps'
+  | 'max-steps'
+  | 'step-words'
+  | 'missing-edge'
+  | 'missing-guide'
+  | 'invalid-token';
+
+export interface TopologyCheckViolation {
+  rule: TopologyCheckRule;
+  message: string;
+}
+
+export interface TopologyCheckResult {
+  ok: boolean;
+  nodeCount: number;
+  violations: TopologyCheckViolation[];
+}
+
+export interface MotionLoopViolation {
+  line: number;
+  declaration: string;
+}
+
+export interface MotionLoopCheckResult {
+  ok: boolean;
+  violations: MotionLoopViolation[];
 }

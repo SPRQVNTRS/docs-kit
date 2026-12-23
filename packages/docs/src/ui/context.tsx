@@ -31,6 +31,8 @@ export interface DocsLinkProps {
   role?: string;
   'aria-selected'?: boolean;
   onMouseEnter?: MouseEventHandler<HTMLAnchorElement>;
+  'data-n'?: string;
+  'data-kind'?: string;
 }
 
 export type DocsLinkComponent = ComponentType<DocsLinkProps>;

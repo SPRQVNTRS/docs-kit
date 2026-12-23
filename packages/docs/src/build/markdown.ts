@@ -35,6 +35,16 @@ const VALID_ICONS: ReadonlySet<IconName> = new Set([
   'page',
   'hash',
   'table',
+  'play',
+  'pause',
+  'halt',
+  'person',
+  'phone',
+  'qr',
+  'globe',
+  'gear',
+  'send',
+  'script',
 ]);
 
 function normalizePosixPath(input: string): string {

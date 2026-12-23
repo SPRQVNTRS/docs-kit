@@ -6,6 +6,8 @@ import type {
   Inline,
   LinkCheckResult,
   LinkCheckViolation,
+  MotionLoopCheckResult,
+  MotionLoopViolation,
   RefPageData,
 } from '../shared/types.js';
 import { refPageAnchors } from './reference.js';
@@ -338,5 +340,204 @@ export function checkContentGates(options: CheckContentGatesOptions): ContentGat
   return {
     ok: violations.length === 0,
     violations,
+  };
+}
+
+interface ParsedCssDeclaration {
+  prop: string;
+  value: string;
+  raw: string;
+  startOffset: number;
+}
+
+function lineNumberAtOffset(source: string, offset: number): number {
+  let line = 1;
+  for (let i = 0; i < offset && i < source.length; i += 1) {
+    if (source[i] === '\n') {
+      line += 1;
+    }
+  }
+  return line;
+}
+
+function splitCssTopLevelCommas(value: string): string[] {
+  const parts: string[] = [];
+  let current = '';
+  let depth = 0;
+
+  for (let i = 0; i < value.length; i += 1) {
+    const ch = value[i];
+    if (ch === '(') {
+      depth += 1;
+      current += ch;
+      continue;
+    }
+    if (ch === ')' && depth > 0) {
+      depth -= 1;
+      current += ch;
+      continue;
+    }
+    if (ch === ',' && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+      continue;
+    }
+    current += ch ?? '';
+  }
+
+  parts.push(current.trim());
+  return parts;
+}
+
+function parseDeclarationSegment(options: {
+  source: string;
+  start: number;
+  end: number;
+}): ParsedCssDeclaration | null {
+  const segment = options.source.slice(options.start, options.end);
+  const leadingWs = /^\s*/.exec(segment)?.[0]?.length ?? 0;
+  const trimmed = segment.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+
+  const colonIdx = trimmed.indexOf(':');
+  if (colonIdx === -1) {
+    return null;
+  }
+
+  const prop = trimmed.slice(0, colonIdx).trim().toLowerCase();
+  const value = trimmed.slice(colonIdx + 1).trim();
+  if (prop.length === 0 || value.length === 0) {
+    return null;
+  }
+
+  return {
+    prop,
+    value,
+    raw: trimmed,
+    startOffset: options.start + leadingWs,
+  };
+}
+
+function validateMotionBlock(options: {
+  declarations: readonly ParsedCssDeclaration[];
+  source: string;
+  violations: MotionLoopViolation[];
+}): void {
+  const playVarRe = /var\(\s*--dk-play\b/;
+  const infiniteRe = /\binfinite\b/i;
+
+  const hasBlockPlayState = options.declarations.some(
+    (decl) => decl.prop === 'animation-play-state' && playVarRe.test(decl.value),
+  );
+
+  for (const decl of options.declarations) {
+    if (decl.prop === 'animation-iteration-count') {
+      if (infiniteRe.test(decl.value) && !hasBlockPlayState && !playVarRe.test(decl.value)) {
+        options.violations.push({
+          line: lineNumberAtOffset(options.source, decl.startOffset),
+          declaration: decl.raw,
+        });
+      }
+      continue;
+    }
+
+    if (decl.prop === 'animation') {
+      const layers = splitCssTopLevelCommas(decl.value);
+      const hasUncontrolledLoop = layers.some(
+        (layer) => infiniteRe.test(layer) && !playVarRe.test(layer) && !hasBlockPlayState,
+      );
+      if (hasUncontrolledLoop) {
+        options.violations.push({
+          line: lineNumberAtOffset(options.source, decl.startOffset),
+          declaration: decl.raw,
+        });
+      }
+    }
+  }
+}
+
+export function checkMotionLoops(css: string): MotionLoopCheckResult {
+  // Replace comments with spaces while keeping newlines so 1-based line numbers remain exact.
+  const cleaned = css
+    .replace(/\r\n/g, '\n')
+    .replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, ' '));
+
+  const violations: MotionLoopViolation[] = [];
+  const stack: ParsedCssDeclaration[][] = [[]];
+  let chunkStart = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let parenDepth = 0;
+
+  for (let i = 0; i < cleaned.length; i += 1) {
+    const ch = cleaned[i];
+    if (ch === '\\' && (inSingle || inDouble)) {
+      i += 1;
+      continue;
+    }
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+      continue;
+    }
+    if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+      continue;
+    }
+    if (inSingle || inDouble) {
+      continue;
+    }
+    if (ch === '(') {
+      parenDepth += 1;
+      continue;
+    }
+    if (ch === ')' && parenDepth > 0) {
+      parenDepth -= 1;
+      continue;
+    }
+    if (parenDepth > 0) {
+      continue;
+    }
+
+    if (ch === ';') {
+      const decl = parseDeclarationSegment({ source: cleaned, start: chunkStart, end: i });
+      const top = stack[stack.length - 1];
+      if (decl && top) {
+        top.push(decl);
+      }
+      chunkStart = i + 1;
+      continue;
+    }
+
+    if (ch === '{') {
+      stack.push([]);
+      chunkStart = i + 1;
+      continue;
+    }
+
+    if (ch === '}') {
+      const decl = parseDeclarationSegment({ source: cleaned, start: chunkStart, end: i });
+      const top = stack[stack.length - 1];
+      if (decl && top) {
+        top.push(decl);
+      }
+      const popped = stack.pop();
+      if (popped) {
+        validateMotionBlock({ declarations: popped, source: cleaned, violations });
+      }
+      chunkStart = i + 1;
+    }
+  }
+
+  for (const remaining of stack) {
+    validateMotionBlock({ declarations: remaining, source: cleaned, violations });
+  }
+
+  const ordered = violations.toSorted((a, b) => a.line - b.line);
+
+  return {
+    ok: ordered.length === 0,
+    violations: ordered,
   };
 }

@@ -1,14 +1,21 @@
-/* Blocking theme initializer for @sprqvntrs/docs (load via <script src="..."> to stay CSP-clean). */
-(function initDocsTheme() {
+/* Blocking head initializer for @sprqvntrs/docs (load via <script src="..."> to stay CSP-clean). */
+(() => {
+  const root = document.documentElement;
+  root.setAttribute('data-js', '');
   try {
-    var stored = window.localStorage.getItem('dk-theme');
-    var root = document.documentElement;
-    if (stored === 'light' || stored === 'dark') {
-      root.setAttribute('data-theme', stored);
-      return;
+    const storedTheme = window.localStorage.getItem('dk-theme');
+    if (storedTheme === 'light' || storedTheme === 'dark') {
+      root.setAttribute('data-theme', storedTheme);
+    } else {
+      root.removeAttribute('data-theme');
     }
-    root.removeAttribute('data-theme');
+    const storedCalm = window.localStorage.getItem('dk-calm');
+    if (storedCalm === '1' || storedCalm === 'true') {
+      root.setAttribute('data-calm', '');
+    } else {
+      root.removeAttribute('data-calm');
+    }
   } catch {
-    // Storage disabled or blocked; system color-scheme applies automatically via light-dark().
+    // Storage disabled or blocked; system color-scheme and motion preferences apply automatically.
   }
 })();

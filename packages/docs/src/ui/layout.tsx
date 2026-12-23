@@ -9,6 +9,8 @@ import {
 } from 'react';
 import type { ReactElement, ReactNode, SyntheticEvent } from 'react';
 import type { NavGroup, PageLink, PageMeta, TocItem } from '../shared/types.js';
+import { initReveal } from '../topology/index.js';
+import { copyTextToClipboard } from './clipboard.js';
 import {
   DocsLink,
   useDocsBrandMark,
@@ -20,7 +22,7 @@ import {
 } from './context.js';
 import { DocsIcon } from './icons.js';
 import { SearchDialog } from './search-dialog.js';
-import { ThemeToggle } from './theme.js';
+import { MotionToggle, ThemeToggle } from './theme.js';
 
 const DEFAULT_SIDEBAR_STORAGE_KEY = 'dk-sidebar';
 const SIDEBAR_CHANGE_EVENT = 'dk-sidebar-change';
@@ -176,6 +178,7 @@ export function DocsHeader({
             <button
               type="button"
               className="dk-search-btn"
+              data-open=""
               aria-label="Search documentation"
               onFocus={controls.requestSearchPreload}
               onMouseEnter={controls.requestSearchPreload}
@@ -187,6 +190,7 @@ export function DocsHeader({
                 ⌘K
               </kbd>
             </button>
+            <MotionToggle />
             <ThemeToggle />
           </div>
         </div>
@@ -400,6 +404,7 @@ export function MobileDrawer({ currentRoute }: MobileDrawerProps): ReactElement 
         currentRoute={effectiveRoute}
         onNavigate={controls.closeDrawer}
       />
+      <MotionToggle />
     </dialog>
   );
 }
@@ -558,7 +563,7 @@ export interface CopyMarkdownProps {
   markdownSource?: string;
 }
 
-type CopyMarkdownState = 'idle' | 'copied' | 'failed';
+type CopyMarkdownState = 'idle' | 'copied' | 'selected' | 'failed';
 
 async function resolveMarkdownText(options: {
   markdownSource?: string;
@@ -606,11 +611,8 @@ export function CopyMarkdown({
     void (async () => {
       try {
         const text = await resolveMarkdownText({ markdownSource, markdownUrl });
-        if (!navigator.clipboard) {
-          throw new Error('Clipboard API unavailable');
-        }
-        await navigator.clipboard.writeText(text);
-        setStatus('copied');
+        const outcome = await copyTextToClipboard({ text });
+        setStatus(outcome);
         scheduleReset();
       } catch {
         setStatus('failed');
@@ -627,6 +629,9 @@ export function CopyMarkdown({
   if (status === 'copied') {
     buttonText = 'Copied Markdown';
   }
+  if (status === 'selected') {
+    buttonText = 'Selected Markdown';
+  }
   if (status === 'failed') {
     buttonText = 'Copy failed';
   }
@@ -637,6 +642,7 @@ export function CopyMarkdown({
         type="button"
         className="dk-btn"
         data-variant="bare"
+        data-copy-page=""
         onClick={handleCopyMarkdown}
       >
         <DocsIcon name={status === 'copied' ? 'check' : 'copy'} />
@@ -761,6 +767,8 @@ export function DocsLayout({
 }: DocsLayoutProps): ReactElement {
   const config = useDocsConfig();
   const toc = page.toc ?? [];
+
+  useEffect(() => initReveal(), []);
 
   return (
     <>

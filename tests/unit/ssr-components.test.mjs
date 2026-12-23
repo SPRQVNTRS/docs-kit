@@ -7,6 +7,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   Callout,
+  Chain,
   Command,
   DataTable,
   Diagram,
@@ -18,6 +19,10 @@ import {
   Steps,
   Tab,
   Tabs,
+  ThemeImage,
+  Topology,
+  TopologyNode,
+  TopologyZone,
 } from '@sprqvntrs/docs';
 import { parseMarkdown, parseRefPage, refPageToToc } from '@sprqvntrs/docs/build';
 
@@ -94,7 +99,7 @@ test('DocsProvider + DocsViewTransition + DocsLayout + DocBlocks + primitives re
             { kind: 'approve', tone: 'warn', icon: 'seal', label: 'A person must act' },
             'Human approval required.',
           ),
-          React.createElement(Command, null, 'darius pair'),
+          React.createElement(Command, null, 'curl -fsSL https://darius.example.internal/install.sh'),
           React.createElement(
             Tabs,
             { sync: 'install' },
@@ -102,6 +107,58 @@ test('DocsProvider + DocsViewTransition + DocsLayout + DocBlocks + primitives re
             React.createElement(Tab, { label: 'Nix' }, 'nix profile install github:AltanS/darius'),
           ),
           React.createElement(Steps, null, React.createElement('li', null, React.createElement('h3', null, 'Pair'))),
+          React.createElement(Chain, {
+            items: [
+              { icon: 'terminal', title: 'Schedule', description: 'Runs in sandbox' },
+              { icon: 'seal', title: 'Approve', description: 'You decide' },
+            ],
+          }),
+          React.createElement(ThemeImage, {
+            lightSrc: '/img/vault-light.webp',
+            darkSrc: '/img/vault-dark.webp',
+            lightAvifSrc: '/img/vault-light.avif',
+            darkAvifSrc: '/img/vault-dark.avif',
+            width: 1344,
+            height: 756,
+            alt: 'Zero-secret wall',
+          }),
+          React.createElement(
+            Topology,
+            {
+              title: 'System map',
+              spec: {
+                edges: { run: ['cp.r', 'mach.l='] },
+                flows: [
+                  {
+                    name: 'Run a check',
+                    steps: [
+                      { e: ['run'], nodes: ['cp', 'mach'], tone: 'work', text: 'Run `darius check`' },
+                      { e: ['-run'], nodes: ['mach', 'cp'], tone: 'data', text: 'Return exit code' },
+                    ],
+                  },
+                ],
+              },
+              caption: 'Zero-secret wall keeps keys off worker machines.',
+            },
+            React.createElement(
+              TopologyZone,
+              { name: 'plane', label: 'Control Plane' },
+              React.createElement(TopologyNode, {
+                name: 'cp',
+                kind: 'block',
+                icon: 'gear',
+                title: 'Control Plane',
+                items: [{ name: 'vault', icon: 'seal', label: 'Key vault' }],
+              }),
+            ),
+            React.createElement(TopologyNode, {
+              name: 'mach',
+              kind: 'sealed',
+              href: '/concepts#sandboxes',
+              icon: 'terminal',
+              title: 'Your machines',
+            }),
+          ),
           React.createElement(
             Diagram,
             { title: 'Architecture', description: 'Control plane and workers', minWidth: '520px', frame: true },
@@ -117,10 +174,25 @@ test('DocsProvider + DocsViewTransition + DocsLayout + DocBlocks + primitives re
   );
 
   assert.match(html, /class="dk-header"/);
+  assert.match(html, /class="dk-btn dk-motion"/);
+  assert.match(html, /data-theme-toggle=""/);
+  assert.match(html, /data-open=""/);
+  assert.match(html, /data-copy-page=""/);
   assert.match(html, /data-custom-search-icon="yes"/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /A person must act/);
   assert.match(html, /data-prompt="\$/);
+  assert.match(html, /<wbr\/>/);
+  assert.match(html, /class="dk-tab-ink"/);
+  assert.match(html, /data-label="Script"/);
+  assert.match(html, /class="dk-chain"/);
+  assert.match(html, /class="dk-pic"/);
+  assert.match(html, /data-for="light"/);
+  assert.match(html, /data-for="dark"/);
+  assert.match(html, /type="image\/avif"/);
+  assert.match(html, /class="dk-topo"/);
+  assert.match(html, /data-n="vault"/);
+  assert.match(html, /class="dk-flow-step"/);
   assert.match(html, /data-dk="frame"/);
   assert.match(html, /data-label="Scope"/);
   assert.match(html, /rel="next"/);
