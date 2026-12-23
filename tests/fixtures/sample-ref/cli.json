@@ -1,0 +1,1501 @@
+{
+  "schemaVersion": 1,
+  "kind": "cli",
+  "title": "CLI Reference",
+  "slug": "reference/cli",
+  "sourceRef": "v0.180.0",
+  "generatedBy": "scripts/export_docs_ref.ts",
+  "intro": "Generated directly from `src/cli/commands.ts`, `src/cli/args.ts`, and `src/core/kinds.ts`.",
+  "groups": [
+    {
+      "id": "v2",
+      "title": "v2 Platform & Client",
+      "description": "Commands for the v2 Control Plane, console, MCP, pairing, and vaulted keys."
+    },
+    {
+      "id": "local",
+      "title": "Local / Legacy CLI",
+      "description": "Local host, ritual, and legacy tracker commands."
+    },
+    {
+      "id": "tracker-verbs",
+      "title": "Legacy Tracker Verbs",
+      "description": "Tracker verbs dispatched in local v1 store or git mode."
+    }
+  ],
+  "globalFlags": [
+    "help",
+    "json",
+    "project",
+    "stdin"
+  ],
+  "items": [
+    {
+      "id": "cli-box",
+      "path": [
+        "darius",
+        "box"
+      ],
+      "usage": "darius box check|status|clear|enter|connect",
+      "summary": "the run sandbox: check, status and clear on this host; enter and connect run inside the box",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--relay-port",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--proxy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--secret-stdin",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius box enter --relay-port N [--proxy PATH] [--secret-stdin] -- <command> [args...]\n       darius box connect <host> <port> [--proxy PATH]\n       darius box check [--json]\n       darius box status [--json]\n       darius box clear <work dir>\n\nenter    inside the box: start the relay on 127.0.0.1:N to the proxy socket, run the command, pass its exit code and signals\nconnect  the ssh ProxyCommand in the box: a tunnel through the proxy on stdin and stdout\ncheck    prove the box on this host with a fake harness (no paid call) and record box.checked; exit 0 pass, 1 fail\nstatus   whether the box is on here (by default or by [run] sandbox), the newest box check per host and darius version, and this host's tainted work dirs\nclear    remove the taint of a work dir after you looked at it; later runs there start again\n\n--proxy defaults to /run/darius/proxy.sock. The runner starts enter and connect; you do not run them by hand.\nrun-due runs box check by itself before the first boxed run of a darius version."
+    },
+    {
+      "id": "cli-candle",
+      "path": [
+        "darius",
+        "candle"
+      ],
+      "usage": "darius candle light|list|show|answer|accept|blow-out|relight",
+      "summary": "light, list, show and settle candles: problems that need the operator, kept by key",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--all",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--status",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--who",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--note",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--title",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--severity",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--target",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--deliver",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--source",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--follow-up",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--on",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--vigil-verdict",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-collie",
+      "path": [
+        "darius",
+        "collie"
+      ],
+      "usage": "darius collie status|on|off|unset|cards|orders",
+      "summary": "show runs in Collie as conversations, with question cards for held runs and orders from the phone, for a person: status, on, off, unset, cards, orders",
+      "group": "local",
+      "flags": [],
+      "description": "usage: darius collie status|on|off|unset|cards\n\n  collie status [--json]\n  collie on [--all-hosts] [--json]\n  collie off [--all-hosts] [--json]\n  collie unset [--all-hosts] [--json]\n  collie cards on --unit <name> [--unit <name>...] [--no-own-push] [--all-hosts] [--json]\n  collie cards off|unset [--all-hosts] [--json]\n  collie orders on|off|unset [--target <host>] [--json]\n\ndarius shows each unattended run in Collie as one conversation, through the durable agent SDK.\nThe web service (darius serve) serves a private socket when the agent is on for this host.\nWithout question cards it is read only: nothing is asked or answered from the phone.\nWith cards on, a held run shows one card, and only a process in one of the named systemd\nunits (the Collie service) may answer it. The answer takes the web app's path: darius saves\nit and starts the run again. Cards are off by default. See docs/collie.md.\nWith orders on (they need question cards), the phone can start an order (a djinn in a new\nworktree) and talk to it, turn by turn. Only the cards' units may do so. Orders are off by default.\ndarius never attaches itself to Collie. status prints the command you run once:\n  collie durable attach darius --socket <path> --restart\nWithout --all-hosts, on, off and unset change this host. With it, they change the default for all hosts.\nA host's own setting wins over the default. With nothing set the agent is off. See docs/collie.md."
+    },
+    {
+      "id": "cli-console",
+      "path": [
+        "darius",
+        "console"
+      ],
+      "usage": "darius console [status | --exec <slash-command>]",
+      "summary": "interactive console: auth, local/remote DB, backups, status, and Djinn chat",
+      "group": "v2",
+      "flags": [
+        {
+          "name": "--exec",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-digest",
+      "path": [
+        "darius",
+        "digest"
+      ],
+      "usage": "darius digest [daily on|off|unset|status]",
+      "summary": "the facts of the last day across all workspaces, and the daily send, for a person: --since W, daily on|off|unset|status",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--since",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--json",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--at",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--email",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--all-hosts",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius digest [--since 24h|7d|ISO] [--json]\n       darius digest daily on [--at HH:MM] [--email] [--all-hosts] [--json]\n       darius digest daily off|unset [--all-hosts] [--json]\n       darius digest daily status [--json]\n\nThe digest is a program with no model: the runs that started in the window by state, the failures by reason,\nthe cost billed (key runs) and notional (plan runs), the keys against their budgets, and the first items of\nthe inbox. The default window is 24 hours. It refuses inside a run.\n\nThe daily send is off by default. When it is on, the watcher host (the host that also watches for stale\nbackups) sends the digest of the 24 hours before the set time, once a day, from its 15-minute run-due run:\na push (title \"darius: daily digest\") and, with --email, a mail of the full text to the to list of\nemail.json. Default time 07:30 local, latest 23:30. A send is tried at most three times a day, 60 minutes apart. daily status says\nwhen the next one goes. Without --all-hosts, on, off and unset change this host."
+    },
+    {
+      "id": "cli-due",
+      "path": [
+        "darius",
+        "due"
+      ],
+      "usage": "darius due [--all-projects] [--brief]",
+      "summary": "rituals and vigils due now.",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--all-projects",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--brief",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-email",
+      "path": [
+        "darius",
+        "email"
+      ],
+      "usage": "darius email status|set|test",
+      "summary": "the email channel of candle notices and run reports: status, set, test [--report] [--project <name>]",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--report",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-finding",
+      "path": [
+        "darius",
+        "finding"
+      ],
+      "usage": "darius finding list|show|close|reopen|reset",
+      "summary": "the findings rituals report across runs",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--all",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--open",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--ritual",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--who",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--note",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-harness",
+      "path": [
+        "darius",
+        "harness"
+      ],
+      "usage": "darius undefined",
+      "summary": "check that a harness version obeys the darius gate on this host, and list the checks",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--who",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-import",
+      "path": [
+        "darius",
+        "import"
+      ],
+      "usage": "darius undefined",
+      "summary": "mirror a legacy .tracker/ (rituals, runs, verification log) into a project, read-only. --project, --dry-run",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--dry-run",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius import <path/.tracker> --project <name> [--json] [--dry-run]"
+    },
+    {
+      "id": "cli-inbox",
+      "path": [
+        "darius",
+        "inbox"
+      ],
+      "usage": "darius undefined",
+      "summary": "list everything that waits for you, across all workspaces, for a person: --project P, --json",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--project",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--json",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius inbox [--project P] [--json]\n\nLists what waits for you in every workspace of this host's store: held runs, runs that ask questions,\nfailed runs nobody acknowledged, stuck runs, lit candles, flagged vigils, blocked keys and workspaces\ndarius cannot read. It is the list of \"Needs you\" in the web app, built on the server.\nCritical first, then the oldest first. Under each item is the one command to run for it.\nRead only, with no model call. It refuses inside a run. It works from any folder.\n--project P lists one workspace only."
+    },
+    {
+      "id": "cli-init",
+      "path": [
+        "darius",
+        "init"
+      ],
+      "usage": "darius init [--project <name>] [--no-import]",
+      "summary": "set up this repo: write .darius.toml, link it, create the tracker or import rituals.",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--no-import",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius init [--project <name>] [--no-import] [--json]"
+    },
+    {
+      "id": "cli-key",
+      "path": [
+        "darius",
+        "key"
+      ],
+      "usage": "darius key set|list|check|remove|budget|unblock",
+      "summary": "API keys for agent runs, for a person: set, list, check, remove, budget, unblock",
+      "group": "local",
+      "flags": [],
+      "description": "usage: darius key set|list|check|remove|budget|unblock\n\n  key set <provider> [--workspace <project> | --global] [--label <text>]\n      [--budget <usd>] [--reset-day <n>] [--from-file <path> | --stdin] [--no-check]\n      [--replace-broken]\n  key list\n  key check [<provider>] [--workspace <project> | --global] [--live]\n  key remove <provider> [--workspace <project> | --global]\n  key budget <provider> [--workspace <project> | --global] <usd> [--reset-day <n>]\n  key unblock <provider> [--workspace <project> | --global]\n  key unblock plan\n\nProviders: anthropic, openai, openrouter, google. The default scope is global.\nThe key comes from --from-file, --stdin or a hidden prompt, never from the command line.\nEvery verb takes --json. See docs/keys.md."
+    },
+    {
+      "id": "cli-link",
+      "path": [
+        "darius",
+        "link"
+      ],
+      "usage": "darius undefined",
+      "summary": "record which checkout on this host holds a project; run it inside the checkout. --force, --list",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--force",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--list",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius link [<dir>] [--force] | darius link --list"
+    },
+    {
+      "id": "cli-login",
+      "path": [
+        "darius",
+        "login"
+      ],
+      "usage": "darius login show|set|unset",
+      "summary": "the login order of runs, for a person: show, set, unset (plan login or API key)",
+      "group": "local",
+      "flags": [],
+      "description": "usage: darius login show|set|unset\n\n  login show [--json]\n  login set <order> [--workspace <project>] [--json]\n  login unset [--workspace <project>] [--json]\n\n<order> is plan, key, plan,key or key,plan: a run takes the first login that can start now.\nWithout --workspace, set and unset change the default for all workspaces.\nA profile's login in .darius.toml wins over both defaults. See docs/keys.md."
+    },
+    {
+      "id": "cli-marker",
+      "path": [
+        "darius",
+        "marker"
+      ],
+      "usage": "darius marker check [dir] [--resolved <slug>]",
+      "summary": "check .darius.toml as run-due reads it; marker factor [--write] moves shared rules into [policies.*]",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--write",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--resolved",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius marker check [<dir>] [--resolved <slug>] [--json] | darius marker factor [<dir>] [--write] [--json]"
+    },
+    {
+      "id": "cli-mcp",
+      "path": [
+        "darius",
+        "mcp"
+      ],
+      "usage": "darius mcp [--project <name>] [--url <url>] [--cwd <dir>] [--remote-only]",
+      "summary": "run the Darius MCP JSON-RPC 2.0 server over stdio (local tracker + v2 Control Plane + skills)",
+      "group": "v2",
+      "flags": [
+        {
+          "name": "--url",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--cwd",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--remote-only",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius mcp [--project <name>] [--url <url>] [--cwd <dir>] [--remote-only]"
+    },
+    {
+      "id": "cli-milestone",
+      "path": [
+        "darius",
+        "milestone"
+      ],
+      "usage": "darius milestone archive <milestone> [--dry-run] [--keep] [--incomplete <reason>]",
+      "summary": "archive a milestone once it is done; removes its folder",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--dry-run",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--keep",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--incomplete",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius milestone archive <milestone> [--dry-run] [--keep] [--incomplete \"<reason>\"] [--json]"
+    },
+    {
+      "id": "cli-onboard",
+      "path": [
+        "darius",
+        "onboard"
+      ],
+      "usage": "darius onboard [scan] [--dry-run] [--only vigil]",
+      "summary": "move this repo's .tracker/ into the darius store: scan, --dry-run, --only vigil",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--dry-run",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--only",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius onboard [scan] [--dry-run] [--only vigil] [--json]"
+    },
+    {
+      "id": "cli-order",
+      "path": [
+        "darius",
+        "order"
+      ],
+      "usage": "darius order add|continue|list|show|done|cancel|work",
+      "summary": "talk to the djinn of a workspace: an order is a job with a branch and a worktree (add, continue, list, show, done, cancel)",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--project",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--json",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--stdin",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--key",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--wait",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--all",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--remove",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--who",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius order add <text> [--project P] [--key K] [--wait] [--json]   (text also by --stdin)\n       darius order continue <order> <text> [--key K] [--wait] [--json]\n       darius order list [--all] [--json]\n       darius order show <order> [--json]\n       darius order done <order> [--remove]\n       darius order cancel <order> [--remove]\n       darius order work <order>            internal: darius starts it\n\nAn order is a job for the djinn of a workspace: an id, a branch, a git worktree, your texts and\nits runs. The workspace's .darius.toml names the ritual every order run uses, in [orders].\n\nadd makes the branch darius/order-<order> and its worktree, then starts a run at once and\nanswers with the order id and its state. continue adds your next text and starts the next run in\nthe same worktree, in the same session when this host still has it. The djinn edits files in\nthe worktree only. It cannot commit or push: darius commits its changes after each run. darius\nnever pushes and never merges an order branch. You merge it.\n\nOne order of a workspace runs at a time. The others wait as queued, and start when a run ends.\nStates: queued, running, held, idle (the djinn waits for you), failed, closed.\n\n--key K makes a repeated add or continue safe: with a key that exists, darius answers with that\norder and writes nothing new. --wait runs the work in this terminal instead of in the background.\ncontinue refuses while the djinn works or the order is held, and on a closed order.\ndone and cancel close the order. With --remove they also remove its worktree with\ngit worktree remove; the branch stays. An order verb refuses inside a run.\nwork is the internal verb the background start runs; you do not need it."
+    },
+    {
+      "id": "cli-pair",
+      "path": [
+        "darius",
+        "pair"
+      ],
+      "usage": "darius pair [--url <url>] [--name <device>] [--scope read|order] [--workspace <slug>] [--ttl-days <1..365>] [--json]",
+      "summary": "Pair this device with a darius v2 Control Plane via one-scan phone QR approval",
+      "group": "v2",
+      "flags": [
+        {
+          "name": "--url",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--name",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--scope",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--workspace",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--ttl-days",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius pair [--url <url>] [--name <device>] [--scope read|order] [--workspace <slug>] [--ttl-days <1..365>] [--json]\n\nPair this device with your darius v2 Control Plane via a 1-scan phone QR approval.\nGenerates a scoped read/order API token locally (never approve, raw token never crosses the wire),\nactivates its hash on confirmation, and writes v2-console.json + 0600 v2-secrets.json."
+    },
+    {
+      "id": "cli-policy-check",
+      "path": [
+        "darius",
+        "policy-check"
+      ],
+      "usage": "darius undefined",
+      "summary": "pre-tool hook for unattended runs: deny held or write commands (reads hook JSON on stdin)",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--preflight",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--harness",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--policy",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--stop",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-profile",
+      "path": [
+        "darius",
+        "profile"
+      ],
+      "usage": "darius undefined",
+      "summary": "store-wide harness profiles: add, set, list, show (a ritual picks one with --profile)",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--harness",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--model",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--effort",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--permissions",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--surface",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--watch",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--max-turns",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--arg",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--title",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--who",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-push",
+      "path": [
+        "darius",
+        "push"
+      ],
+      "usage": "darius undefined",
+      "summary": "phone notifications: keys, status, devices, forget, test, flush",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--subject",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--force",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--dry-run",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-restore",
+      "path": [
+        "darius",
+        "restore"
+      ],
+      "usage": "darius restore <name or path> [--runs-only] [--from-host <host>] [--dry-run] [--yes]",
+      "summary": "bring this host's store back from a snapshot, or only its run folders (--runs-only); a person runs it, never a run",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-ritual",
+      "path": [
+        "darius",
+        "ritual"
+      ],
+      "usage": "darius ritual add|list|show|set|pause|resume|retire|reconcile|export",
+      "summary": "rituals and their lifecycle; reconcile mirrors .darius.toml into the store; export builds one",
+      "group": "local",
+      "flags": [],
+      "description": "usage: darius ritual add|list|show|set|pause|resume|retire|unblock|reconcile|export\nrituals and their lifecycle; reconcile mirrors .darius.toml into the store; export builds one; unblock ends the block that three equal failures put on a ritual on this host (for a person, not a run)"
+    },
+    {
+      "id": "cli-root",
+      "path": [
+        "darius",
+        "root"
+      ],
+      "usage": "darius root [--json]",
+      "summary": "print the tracker tree path; --json reports the mode (store, git, none) and the tree, and changes nothing",
+      "group": "local",
+      "flags": [],
+      "description": "usage: darius root [--json]\nprint the tracker tree path of this checkout. --json: { mode: store|git|none, trackerRoot, project, linked }; it changes nothing on disk."
+    },
+    {
+      "id": "cli-run",
+      "path": [
+        "darius",
+        "run"
+      ],
+      "usage": "darius run start|hold|answer|resume|complete|ack|ack-earlier|list|show|proposal|now|follow-up",
+      "summary": "ritual runs; ack takes --answer N=TEXT; proposal prints an approved text",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-run-due",
+      "path": [
+        "darius",
+        "run-due"
+      ],
+      "usage": "darius undefined",
+      "summary": "start due rituals unattended with claude -p: --unattended | --dry-run, --project P, --only slug",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-selftest",
+      "path": [
+        "darius",
+        "selftest"
+      ],
+      "usage": "darius undefined",
+      "summary": "seed and drive the darius-selftest project",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-serve",
+      "path": [
+        "darius",
+        "serve"
+      ],
+      "usage": "darius undefined",
+      "summary": "serve this host's status page and its few action buttons: --bind auto|127.0.0.1|<tailnet ip>[,...], --port 4747",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-setup",
+      "path": [
+        "darius",
+        "setup"
+      ],
+      "usage": "darius undefined",
+      "summary": "link the CLI, write a config skeleton, create the state dir (--systemd [--keep-stopped], --remote)",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-skill",
+      "path": [
+        "darius",
+        "skill"
+      ],
+      "usage": "darius undefined",
+      "summary": "print the Claude Code skill for darius; install | uninstall the skill and 15 procedure skills; status lists them and checks the hooks; hook prints the SessionStart, Stop and PostToolUse hooks",
+      "group": "v2",
+      "flags": []
+    },
+    {
+      "id": "cli-snapshot",
+      "path": [
+        "darius",
+        "snapshot"
+      ],
+      "usage": "darius snapshot create | list | status | check | fetch | delete | config | credentials",
+      "summary": "archive this host's store into a local folder and an optional S3 bucket (create, list, status, check, fetch, delete, config, credentials)",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-spec",
+      "path": [
+        "darius",
+        "spec"
+      ],
+      "usage": "darius spec check <spec> [--json]",
+      "summary": "check a spec without a model: items, depends_on, risk and rollback",
+      "group": "local",
+      "flags": [],
+      "description": "usage: darius spec check <spec-path> [--json]"
+    },
+    {
+      "id": "cli-sync",
+      "path": [
+        "darius",
+        "sync"
+      ],
+      "usage": "darius undefined",
+      "summary": "pull from and push to the bucket: --project P | --all-projects, --pull-only | --reseed",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--all-projects",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--pull-only",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--reseed",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "cli-tree",
+      "path": [
+        "darius",
+        "tree"
+      ],
+      "usage": "darius tree log|restore|resolve <path>",
+      "summary": "read the tree's history, restore a past version, resolve a conflict (ask the user first)",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--at",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--dry-run",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--force",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius tree log <path> [--json] | darius tree restore <path> [--at <sha|ledger-id>] [--dry-run] [--force] [--json] | darius tree resolve <path> [--json]"
+    },
+    {
+      "id": "cli-tui",
+      "path": [
+        "darius",
+        "tui"
+      ],
+      "usage": "darius undefined",
+      "summary": "the Due and Run screens: answer held runs, resume them",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-unlink",
+      "path": [
+        "darius",
+        "unlink"
+      ],
+      "usage": "darius undefined",
+      "summary": "take away this host's checkout of a project, the reverse of link; run it inside the checkout or pass --project",
+      "group": "local",
+      "flags": [],
+      "description": "usage: darius unlink [--project <name>] [--json]"
+    },
+    {
+      "id": "cli-update",
+      "path": [
+        "darius",
+        "update"
+      ],
+      "usage": "darius undefined",
+      "summary": "move this host's darius to another release, or push one to other hosts (--hosts)",
+      "group": "v2",
+      "flags": []
+    },
+    {
+      "id": "cli-v2",
+      "path": [
+        "darius",
+        "v2"
+      ],
+      "usage": "darius v2 <push-tracker | export-markdown> [options]",
+      "summary": "push local v1 tracker trees to a v2 Control Plane or export markdown snapshots from v2",
+      "group": "v2",
+      "flags": [
+        {
+          "name": "--all-projects",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--as",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--url",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--dry-run",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--workspace",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--all-workspaces",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--out",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius v2 push-tracker [--project <name> | --all-projects] [--as <slug>] [--url <url>] [--dry-run] [--json]\n       darius v2 export-markdown [--workspace <slug> | --all-workspaces] [--out <dir>] [--url <url>] [--json]"
+    },
+    {
+      "id": "cli-vault",
+      "path": [
+        "darius",
+        "vault"
+      ],
+      "usage": "darius vault push --label <name> [--workspace <slug> | --global] [--provider <name>] [--file <path>] [--json-path <a.b.c> | --json-prefix <prefix>]",
+      "summary": "Stage encrypted credentials into the darius v2 vault with one-scan phone QR confirmation",
+      "group": "v2",
+      "flags": [
+        {
+          "name": "--label",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--workspace",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--global",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--provider",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--file",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--json-path",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--json-prefix",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--budget",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--url",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--no-wait",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius vault push --label <name> [--workspace <slug> | --global] [--provider <name>]\n                         [--file <path>] [--json-path <a.b.c> | --json-prefix <prefix>]\n                         [--budget <usd>] [--url <url>] [--no-wait] [--json]\n\nStage a secret from --file, piped stdin, or a hidden terminal prompt into the Control Plane\nvault, then confirm it in one scan on your approver phone. Never pass secrets as CLI flags."
+    },
+    {
+      "id": "cli-vigil",
+      "path": [
+        "darius",
+        "vigil"
+      ],
+      "usage": "darius vigil add|set-body|set|list|show|close|pause|resume|sweep <slug> ...",
+      "summary": "add, set-body, set, list, show, close, pause, resume and sweep vigils",
+      "group": "local",
+      "flags": []
+    },
+    {
+      "id": "cli-watch",
+      "path": [
+        "darius",
+        "watch"
+      ],
+      "usage": "darius watch show|set|unset",
+      "summary": "show a headless run in an hc terminal, for a person: show, set, unset",
+      "group": "local",
+      "flags": [],
+      "description": "usage: darius watch show|set|unset\n\n  watch show [--json]\n  watch set hc|off [--workspace <project>] [--json]\n  watch unset [--workspace <project>] [--json]\n\nhc: a headless run gets a viewer in an hc terminal. The run itself does not change.\nWithout --workspace, set and unset change the default for all workspaces.\nA profile's watch in .darius.toml wins over both defaults. Watch has an effect only on a run\nwhose surface is headless. The viewer is darius run watch <run>."
+    },
+    {
+      "id": "cli-work",
+      "path": [
+        "darius",
+        "work"
+      ],
+      "usage": "darius work plan|verify|commit-check",
+      "summary": "Work Loop steps, one call each",
+      "group": "local",
+      "flags": [
+        {
+          "name": "--batch",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--skip-commit-first",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--override",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--session",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--thread",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--touched",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "--timeout",
+          "type": "string",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "description": "usage: darius work plan [--batch N] [--skip-commit-first] [--override \"<reason>\"] [--session <id>] [--json]\n       darius work verify <spec> --thread <id> --touched <a,b,...> [--timeout <seconds>] [--json]\n       darius work commit-check <spec>... [--json]"
+    },
+    {
+      "id": "verb-add",
+      "path": [
+        "darius",
+        "add"
+      ],
+      "usage": "darius add",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-agents",
+      "path": [
+        "darius",
+        "agents"
+      ],
+      "usage": "darius agents",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-archive-check",
+      "path": [
+        "darius",
+        "archive-check"
+      ],
+      "usage": "darius archive-check",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-claim",
+      "path": [
+        "darius",
+        "claim"
+      ],
+      "usage": "darius claim",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-counsel-gate",
+      "path": [
+        "darius",
+        "counsel-gate"
+      ],
+      "usage": "darius counsel-gate",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-delegation",
+      "path": [
+        "darius",
+        "delegation"
+      ],
+      "usage": "darius delegation",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-doctor",
+      "path": [
+        "darius",
+        "doctor"
+      ],
+      "usage": "darius doctor",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-hook-drift",
+      "path": [
+        "darius",
+        "hook-drift"
+      ],
+      "usage": "darius hook-drift",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-hook-stop",
+      "path": [
+        "darius",
+        "hook-stop"
+      ],
+      "usage": "darius hook-stop",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-index",
+      "path": [
+        "darius",
+        "index"
+      ],
+      "usage": "darius index",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-list",
+      "path": [
+        "darius",
+        "list"
+      ],
+      "usage": "darius list",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-loop-check",
+      "path": [
+        "darius",
+        "loop-check"
+      ],
+      "usage": "darius loop-check",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-mark",
+      "path": [
+        "darius",
+        "mark"
+      ],
+      "usage": "darius mark",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-migrate",
+      "path": [
+        "darius",
+        "migrate"
+      ],
+      "usage": "darius migrate",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-next",
+      "path": [
+        "darius",
+        "next"
+      ],
+      "usage": "darius next",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-release",
+      "path": [
+        "darius",
+        "release"
+      ],
+      "usage": "darius release",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-root",
+      "path": [
+        "darius",
+        "root"
+      ],
+      "usage": "darius root",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-scan",
+      "path": [
+        "darius",
+        "scan"
+      ],
+      "usage": "darius scan",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-set-status",
+      "path": [
+        "darius",
+        "set-status"
+      ],
+      "usage": "darius set-status",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-show",
+      "path": [
+        "darius",
+        "show"
+      ],
+      "usage": "darius show",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-status",
+      "path": [
+        "darius",
+        "status"
+      ],
+      "usage": "darius status",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-uncommitted-verified",
+      "path": [
+        "darius",
+        "uncommitted-verified"
+      ],
+      "usage": "darius uncommitted-verified",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-verify",
+      "path": [
+        "darius",
+        "verify"
+      ],
+      "usage": "darius verify",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-verify-item",
+      "path": [
+        "darius",
+        "verify-item"
+      ],
+      "usage": "darius verify-item",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-vigil",
+      "path": [
+        "darius",
+        "vigil"
+      ],
+      "usage": "darius vigil",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    },
+    {
+      "id": "verb-worklog",
+      "path": [
+        "darius",
+        "worklog"
+      ],
+      "usage": "darius worklog",
+      "summary": "Legacy local tracker verb.",
+      "group": "tracker-verbs",
+      "deprecated": true
+    }
+  ]
+}

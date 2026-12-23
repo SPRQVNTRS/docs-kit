@@ -1,0 +1,39 @@
+{
+  "name": "@sprqvntrs/docs-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b && pnpm --filter @sprqvntrs/docs run copy-assets",
+    "clean": "rm -rf packages/*/dist packages/*/tsconfig.tsbuildinfo",
+    "typecheck": "tsc -b --noEmit",
+    "lint": "oxlint --max-warnings 0 packages tests",
+    "test:unit": "node --test \"tests/unit/**/*.test.mjs\"",
+    "test:packaging": "node --test \"tests/packaging/**/*.test.mjs\"",
+    "test": "pnpm run build && pnpm run test:unit && pnpm run test:packaging",
+    "check": "pnpm run lint && pnpm run build && pnpm run test:unit && pnpm run test:packaging",
+    "format": "prettier --write \"packages/**/*.{ts,tsx,mjs,css,json,md}\" \"tests/**/*.{mjs,json}\" \"*.{json,md}\"",
+    "changeset": "changeset",
+    "version-packages": "changeset version"
+  },
+  "devDependencies": {
+    "@sprqvntrs/docs": "workspace:*",
+    "@changesets/cli": "^2.29.7",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "oxlint": "1.89.0",
+    "prettier": "^3.9.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@11.22.0"
+}

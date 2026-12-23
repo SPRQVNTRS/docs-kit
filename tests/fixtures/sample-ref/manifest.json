@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "product": "darius",
+  "version": "0.180.0",
+  "sourceRef": "v0.180.0",
+  "generatedBy": "scripts/export_docs_ref.ts",
+  "docs": [
+    {
+      "slug": "quickstart",
+      "route": "/quickstart",
+      "path": "docs/v2/quickstart.md",
+      "section": "Start",
+      "title": "Quickstart"
+    },
+    {
+      "slug": "install",
+      "route": "/install",
+      "path": "docs/v2/install.md",
+      "section": "Start",
+      "title": "Install"
+    },
+    {
+      "slug": "concepts",
+      "route": "/concepts",
+      "path": "docs/v2/architecture.md",
+      "section": "Learn",
+      "title": "Concepts"
+    },
+    {
+      "slug": "mcp",
+      "route": "/mcp",
+      "path": "docs/v2/mcp.md",
+      "section": "Learn",
+      "title": "Connect agents over MCP"
+    },
+    {
+      "slug": "console-and-ui",
+      "route": "/console-and-ui",
+      "path": "docs/v2/console-and-ui.md",
+      "section": "Learn",
+      "title": "Console and web UI"
+    },
+    {
+      "slug": "self-hosting",
+      "route": "/self-hosting",
+      "path": "docs/v2/self-hosting.md",
+      "section": "Operate",
+      "title": "Self-hosting"
+    },
+    {
+      "slug": "security",
+      "route": "/security",
+      "path": "docs/v2/security.md",
+      "section": "Operate",
+      "title": "Security"
+    },
+    {
+      "slug": "upgrading-from-v1",
+      "route": "/upgrading-from-v1",
+      "path": "docs/v2/cutover.md",
+      "section": "Migrate",
+      "title": "Upgrading from v1",
+      "optional": true
+    }
+  ],
+  "references": [
+    {
+      "kind": "cli",
+      "slug": "reference/cli",
+      "file": "cli.json",
+      "title": "CLI Reference"
+    },
+    {
+      "kind": "cli",
+      "slug": "reference/console",
+      "file": "console.json",
+      "title": "Console Slash Commands"
+    },
+    {
+      "kind": "mcp",
+      "slug": "reference/mcp",
+      "file": "mcp.json",
+      "title": "MCP Tools, Resources, Prompts & Events"
+    },
+    {
+      "kind": "env",
+      "slug": "reference/configuration",
+      "file": "env.json",
+      "title": "Environment Variables"
+    },
+    {
+      "kind": "model",
+      "slug": "reference/data-model",
+      "file": "data-model.json",
+      "title": "Data Model, DuckDB Views & Auth Matrix"
+    }
+  ]
+}

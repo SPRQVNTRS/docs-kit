@@ -1,0 +1,4533 @@
+{
+  "schemaVersion": 1,
+  "kind": "mcp",
+  "title": "MCP Tools, Resources, Prompts & Events",
+  "slug": "reference/mcp",
+  "sourceRef": "v0.180.0",
+  "generatedBy": "scripts/export_docs_ref.ts",
+  "intro": "Generated directly from `DARIUS_MCP_TOOLS`, `HUMAN_ONLY_ACTIONS`, `src/v2/mcp/skills.ts`, and `DARIUS_MCP_EVENT_CATALOG`.",
+  "groups": [
+    {
+      "id": "tools-read",
+      "title": "Read Tools",
+      "description": "Tools authorized at `read` scope."
+    },
+    {
+      "id": "tools-order",
+      "title": "Order Tools",
+      "description": "Tools authorized at `order` scope (never `approve`)."
+    },
+    {
+      "id": "resources",
+      "title": "Skill Resources",
+      "description": "Canonical Darius skills served over MCP."
+    },
+    {
+      "id": "prompts",
+      "title": "Prompts",
+      "description": "Workflow and skill prompts exposed by the MCP server."
+    },
+    {
+      "id": "events",
+      "title": "Outbound MCP Events (SEP-3415)",
+      "description": "Workspace event streams deliverable via poll, stream, or webhook."
+    },
+    {
+      "id": "human-only",
+      "title": "Forbidden Human-Only Actions",
+      "description": "Actions never executable via MCP; agents receive `/v2/ui` guidance."
+    }
+  ],
+  "items": [
+    {
+      "id": "mcp-tool-darius-status",
+      "name": "darius_status",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "Inspect Darius status: fleet dashboard counts on v2 Control Plane and/or local tracker status.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "detailed",
+          "type": "boolean",
+          "required": false,
+          "description": "Include detailed tracker or workspace lists when available."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "detailed": {
+            "type": "boolean",
+            "description": "Include detailed tracker or workspace lists when available."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-workspaces-list",
+      "name": "darius_workspaces_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "List registered v2 workspaces, unregistered worker-discovered repositories, and local Darius projects.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-workspace-get",
+      "name": "darius_workspace_get",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "Inspect one workspace by slug or ID, including unregistered worker-discovered repositories and passkey adoption links.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": true,
+          "description": "Workspace slug or ID to look up."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "Workspace slug or ID to look up."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-workers-list",
+      "name": "darius_workers_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "List connected v2 machine workers, advertised isolation drivers, discovered repos, and central scheduler summary.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-root",
+      "name": "darius_root",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "Report local tracker root mode (store, git, or none), trackerRoot path, project name, and umbrella below/nearby project hints.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-skills-list",
+      "name": "darius_skills_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "List all canonical Darius procedure skills (including migrate-v2, work, v2, candle, crystal-compiler) and workflow prompts.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-skill-get",
+      "name": "darius_skill_get",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "Read the full canonical markdown procedure for a Darius skill by slug, prefixed name, or darius://skills/<slug> URI.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "skill",
+          "type": "string",
+          "required": true,
+          "description": "Skill slug (for example 'migrate-v2', 'work', 'v2', 'candle', 'crystal-compiler', 'darius'), prefixed name ('darius-migrate-v2'), or resource URI."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "description": "Skill slug (for example 'migrate-v2', 'work', 'v2', 'candle', 'crystal-compiler', 'darius'), prefixed name ('darius-migrate-v2'), or resource URI."
+          }
+        },
+        "required": [
+          "skill"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-milestones-list",
+      "name": "darius_milestones_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "List milestones with optional Milestone Finder search query (q), returning lastWorkedOn, newest, and ranked matches.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "required": false,
+          "description": "Optional search query for Milestone Finder ranking."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "q": {
+            "type": "string",
+            "description": "Optional search query for Milestone Finder ranking."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-milestone-get",
+      "name": "darius_milestone_get",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "Get full detail for a milestone including summary, verification progress, specs, checks, and worklog threads.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "milestone",
+          "type": "string",
+          "required": true,
+          "description": "Milestone slug, folder name, or ID (for example 'M1-bootstrap')."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "milestone": {
+            "type": "string",
+            "description": "Milestone slug, folder name, or ID (for example 'M1-bootstrap')."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "milestone"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-specs-list",
+      "name": "darius_specs_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "List specs for a workspace or milestone with check counts, dependencies, and active claim info.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "milestone",
+          "type": "string",
+          "required": false,
+          "description": "Optional milestone slug or ID filter."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "Optional spec status filter."
+        },
+        {
+          "name": "session",
+          "type": "string",
+          "required": false,
+          "description": "Optional session ID for local claim annotation."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "milestone": {
+            "type": "string",
+            "description": "Optional milestone slug or ID filter."
+          },
+          "status": {
+            "type": "string",
+            "description": "Optional spec status filter."
+          },
+          "session": {
+            "type": "string",
+            "description": "Optional session ID for local claim annotation."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-spec-get",
+      "name": "darius_spec_get",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "Get a spec's metadata, markdown body, verification checklist items, and active claim.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "spec",
+          "type": "string",
+          "required": true,
+          "description": "Spec path (for example 'M1-alpha/01-api.md') or v2 spec ID."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Spec path (for example 'M1-alpha/01-api.md') or v2 spec ID."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-spec-check",
+      "name": "darius_spec_check",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "Run deterministic spec check (checklist commands, depends_on targets, risk classification, rollback section) with zero model calls.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "spec",
+          "type": "string",
+          "required": true,
+          "description": "Spec path (tracker-relative) or v2 spec ID."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Spec path (tracker-relative) or v2 spec ID."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-next",
+      "name": "darius_next",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "Find the next unblocked, unclaimed spec ready to work on.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "session",
+          "type": "string",
+          "required": false,
+          "description": "Optional session ID to ignore own claims."
+        },
+        {
+          "name": "force",
+          "type": "boolean",
+          "required": false,
+          "description": "Include claimed specs in local mode."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "session": {
+            "type": "string",
+            "description": "Optional session ID to ignore own claims."
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Include claimed specs in local mode."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-worklog-list",
+      "name": "darius_worklog_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "List worklog threads, optionally filtered by active status or milestone.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "milestone",
+          "type": "string",
+          "required": false,
+          "description": "Optional milestone slug or ID filter."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": false,
+          "description": "Return only open/active threads (stage != done)."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "milestone": {
+            "type": "string",
+            "description": "Optional milestone slug or ID filter."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Return only open/active threads (stage != done)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-vigils-list",
+      "name": "darius_vigils_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "List vigils in the local tracker or vigil-triggered jobs on the v2 Control Plane.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "all",
+          "type": "boolean",
+          "required": false,
+          "description": "Include closed or paused vigils."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Include closed or paused vigils."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-candles-list",
+      "name": "darius_candles_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "List decision Candles (default: lit Candles). Human operators resolve Candles in /v2/ui or CLI.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "all",
+          "type": "boolean",
+          "required": false,
+          "description": "Include answered, accepted, and out Candles."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "lit",
+            "answered",
+            "accepted",
+            "out"
+          ],
+          "description": "Optional exact Candle state filter."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Include answered, accepted, and out Candles."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "lit",
+              "answered",
+              "accepted",
+              "out"
+            ],
+            "description": "Optional exact Candle state filter."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-due",
+      "name": "darius_due",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "List due rituals and vigils locally (optionally across all projects) or scheduled due jobs on v2 Control Plane.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "allProjects",
+          "type": "boolean",
+          "required": false,
+          "description": "Inspect all local projects (local mode only)."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "allProjects": {
+            "type": "boolean",
+            "description": "Inspect all local projects (local mode only)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-djinns-list",
+      "name": "darius_djinns_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "djinn.status",
+      "summary": "List Workspace Master Djinns and Task Djinns with status, model, pending messages, branchRef, and spend.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-djinn-thread",
+      "name": "darius_djinn_thread",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "djinn.status",
+      "summary": "Read a Djinn's conversation thread, pending message count, and active run status.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "Djinn ID or workspace slug/ID (resolves the workspace's Master Djinn)."
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "description": "Maximum number of recent messages to return (default 50)."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Djinn ID or workspace slug/ID (resolves the workspace's Master Djinn)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Maximum number of recent messages to return (default 50)."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-memory-query",
+      "name": "darius_memory_query",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "memory.query",
+      "summary": "Run a workspace-scoped read-only DuckDB SQL query over immutable event views honoring trusted_only vs all_untrusted provenance.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": true,
+          "description": "Workspace slug or ID to query."
+        },
+        {
+          "name": "sql",
+          "type": "string",
+          "required": true,
+          "description": "Single read-only SELECT or WITH SQL statement."
+        },
+        {
+          "name": "dataset",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "trusted_only",
+            "all_untrusted"
+          ],
+          "description": "Trust dataset projection: trusted_only (human rulings only) or all_untrusted (includes quoted untrusted rows)."
+        },
+        {
+          "name": "maxRows",
+          "type": "integer",
+          "required": false,
+          "description": "Maximum number of rows to return."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "Workspace slug or ID to query."
+          },
+          "sql": {
+            "type": "string",
+            "description": "Single read-only SELECT or WITH SQL statement."
+          },
+          "dataset": {
+            "type": "string",
+            "enum": [
+              "trusted_only",
+              "all_untrusted"
+            ],
+            "description": "Trust dataset projection: trusted_only (human rulings only) or all_untrusted (includes quoted untrusted rows)."
+          },
+          "maxRows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Maximum number of rows to return."
+          }
+        },
+        "required": [
+          "workspace",
+          "sql"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-mcp-events-list",
+      "name": "darius_mcp_events_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "List outbound SEP-3415 MCP Event descriptors exposed by the Control Plane.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-mcp-events-poll",
+      "name": "darius_mcp_events_poll",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "Poll outbound SEP-3415 MCP Events after an optional opaque cursor.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Event name filter or '*' for all events (default '*')."
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "required": false,
+          "description": "Opaque cursor from a previous poll (for example 'cur_5')."
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "description": "Maximum events to return (default 50)."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Event name filter or '*' for all events (default '*')."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque cursor from a previous poll (for example 'cur_5')."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Maximum events to return (default 50)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-milestone-add",
+      "name": "darius_milestone_add",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Create or update a milestone in the local tracker or an existing v2 workspace.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "description": "Milestone slug (for example 'api-v2' or 'M1-api-v2')."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Milestone title / name."
+        },
+        {
+          "name": "owner",
+          "type": "string",
+          "required": false,
+          "description": "Owner email or handle (required for local tracker creation)."
+        },
+        {
+          "name": "number",
+          "type": "integer",
+          "required": false,
+          "description": "Optional explicit milestone number."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "not_started",
+            "in_progress",
+            "blocked",
+            "complete",
+            "archived",
+            "deferred",
+            "closed"
+          ],
+          "description": "Initial milestone status (v2 mode, default 'not_started')."
+        },
+        {
+          "name": "targetDate",
+          "type": "string",
+          "required": false,
+          "description": "Optional target date (YYYY-MM-DD)."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": false,
+          "description": "Optional short summary (v2 mode)."
+        },
+        {
+          "name": "readmeMd",
+          "type": "string",
+          "required": false,
+          "description": "Optional milestone README markdown (v2 mode)."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Milestone slug (for example 'api-v2' or 'M1-api-v2')."
+          },
+          "title": {
+            "type": "string",
+            "description": "Milestone title / name."
+          },
+          "owner": {
+            "type": "string",
+            "description": "Owner email or handle (required for local tracker creation)."
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Optional explicit milestone number."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "blocked",
+              "complete",
+              "archived",
+              "deferred",
+              "closed"
+            ],
+            "description": "Initial milestone status (v2 mode, default 'not_started')."
+          },
+          "targetDate": {
+            "type": "string",
+            "description": "Optional target date (YYYY-MM-DD)."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Optional short summary (v2 mode)."
+          },
+          "readmeMd": {
+            "type": "string",
+            "description": "Optional milestone README markdown (v2 mode)."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-spec-add",
+      "name": "darius_spec_add",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Add a spec to a milestone in the local tracker or an existing v2 workspace.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "milestone",
+          "type": "string",
+          "required": true,
+          "description": "Target milestone slug or ID."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Spec title / name."
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "required": false,
+          "description": "Optional spec slug in v2 mode (no .md suffix; derived when omitted)."
+        },
+        {
+          "name": "template",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "generic",
+            "api-endpoint",
+            "ui-component",
+            "library"
+          ],
+          "description": "Local CLI scaffold template (default 'generic')."
+        },
+        {
+          "name": "dependsOn",
+          "type": "array<string>",
+          "required": false,
+          "description": "Optional list of dependency spec refs."
+        },
+        {
+          "name": "agent",
+          "type": "string",
+          "required": false,
+          "description": "Optional preferred agent name (local mode)."
+        },
+        {
+          "name": "bodyMd",
+          "type": "string",
+          "required": false,
+          "description": "Optional spec body markdown (v2 mode)."
+        },
+        {
+          "name": "checks",
+          "type": "array<object>",
+          "required": false,
+          "description": "Optional initial verification checklist items (v2 mode)."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "milestone": {
+            "type": "string",
+            "description": "Target milestone slug or ID."
+          },
+          "title": {
+            "type": "string",
+            "description": "Spec title / name."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Optional spec slug in v2 mode (no .md suffix; derived when omitted)."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "generic",
+              "api-endpoint",
+              "ui-component",
+              "library"
+            ],
+            "description": "Local CLI scaffold template (default 'generic')."
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional list of dependency spec refs."
+          },
+          "agent": {
+            "type": "string",
+            "description": "Optional preferred agent name (local mode)."
+          },
+          "bodyMd": {
+            "type": "string",
+            "description": "Optional spec body markdown (v2 mode)."
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "command": {
+                  "type": "string"
+                },
+                "expected": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "description",
+                "command",
+                "expected"
+              ]
+            },
+            "description": "Optional initial verification checklist items (v2 mode)."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "milestone",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-spec-mark",
+      "name": "darius_spec_mark",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Mark a spec checklist item's status (verified, in_progress, blocked, skipped, pending, or failed).",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "spec",
+          "type": "string",
+          "required": true,
+          "description": "Spec path (tracker-relative) or v2 spec ID."
+        },
+        {
+          "name": "itemIndex",
+          "type": "integer",
+          "required": true,
+          "description": "Zero-based checklist item index."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "verified",
+            "in_progress",
+            "blocked",
+            "skipped",
+            "pending",
+            "failed"
+          ],
+          "description": "Target item status."
+        },
+        {
+          "name": "evidence",
+          "type": "string",
+          "required": false,
+          "description": "Optional verification evidence (local mode)."
+        },
+        {
+          "name": "override",
+          "type": "string",
+          "required": false,
+          "description": "Optional override reason for manual/no-op commands (local mode)."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Spec path (tracker-relative) or v2 spec ID."
+          },
+          "itemIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based checklist item index."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "in_progress",
+              "blocked",
+              "skipped",
+              "pending",
+              "failed"
+            ],
+            "description": "Target item status."
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Optional verification evidence (local mode)."
+          },
+          "override": {
+            "type": "string",
+            "description": "Optional override reason for manual/no-op commands (local mode)."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "spec",
+          "itemIndex",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-claim",
+      "name": "darius_claim",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Acquire a lease/claim on a spec so concurrent sessions do not duplicate work.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "spec",
+          "type": "string",
+          "required": true,
+          "description": "Spec path (tracker-relative) or v2 spec ID."
+        },
+        {
+          "name": "session",
+          "type": "string",
+          "required": false,
+          "description": "Optional session or holder ID."
+        },
+        {
+          "name": "ttlSeconds",
+          "type": "integer",
+          "required": false,
+          "description": "Lease duration in seconds (default 600 on v2)."
+        },
+        {
+          "name": "ttl",
+          "type": "string",
+          "required": false,
+          "description": "Local CLI TTL duration string (for example '8h')."
+        },
+        {
+          "name": "takeover",
+          "type": "boolean",
+          "required": false,
+          "description": "Take over an existing claim in local mode."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Spec path (tracker-relative) or v2 spec ID."
+          },
+          "session": {
+            "type": "string",
+            "description": "Optional session or holder ID."
+          },
+          "ttlSeconds": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 86400,
+            "description": "Lease duration in seconds (default 600 on v2)."
+          },
+          "ttl": {
+            "type": "string",
+            "description": "Local CLI TTL duration string (for example '8h')."
+          },
+          "takeover": {
+            "type": "boolean",
+            "description": "Take over an existing claim in local mode."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-release",
+      "name": "darius_release",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Release a lease/claim held on a spec.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "spec",
+          "type": "string",
+          "required": true,
+          "description": "Spec path (tracker-relative) or v2 spec ID."
+        },
+        {
+          "name": "session",
+          "type": "string",
+          "required": false,
+          "description": "Optional session or holder ID."
+        },
+        {
+          "name": "force",
+          "type": "boolean",
+          "required": false,
+          "description": "Force release in local mode or ignore holder mismatch on v2."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Spec path (tracker-relative) or v2 spec ID."
+          },
+          "session": {
+            "type": "string",
+            "description": "Optional session or holder ID."
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Force release in local mode or ignore holder mismatch on v2."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-worklog-open",
+      "name": "darius_worklog_open",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Open a new worklog thread for a milestone/spec.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "milestone",
+          "type": "string",
+          "required": true,
+          "description": "Milestone slug or ID."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "Thread title (v2 mode; optional in local mode)."
+        },
+        {
+          "name": "spec",
+          "type": "string",
+          "required": false,
+          "description": "Optional spec path or ID linked to the thread."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": false,
+          "description": "Optional opening note."
+        },
+        {
+          "name": "session",
+          "type": "string",
+          "required": false,
+          "description": "Optional session ID (local mode)."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "milestone": {
+            "type": "string",
+            "description": "Milestone slug or ID."
+          },
+          "title": {
+            "type": "string",
+            "description": "Thread title (v2 mode; optional in local mode)."
+          },
+          "spec": {
+            "type": "string",
+            "description": "Optional spec path or ID linked to the thread."
+          },
+          "message": {
+            "type": "string",
+            "description": "Optional opening note."
+          },
+          "session": {
+            "type": "string",
+            "description": "Optional session ID (local mode)."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "milestone"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-worklog-append",
+      "name": "darius_worklog_append",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Append a structured entry to an open worklog thread.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "threadId",
+          "type": "string",
+          "required": true,
+          "description": "Worklog thread ID."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "description": "Entry body text."
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "required": false,
+          "description": "Local worklog section name (default 'Notes')."
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "note",
+            "artifact",
+            "decision",
+            "review"
+          ],
+          "description": "Entry kind in v2 mode (default 'note')."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "Worklog thread ID."
+          },
+          "message": {
+            "type": "string",
+            "description": "Entry body text."
+          },
+          "section": {
+            "type": "string",
+            "description": "Local worklog section name (default 'Notes')."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note",
+              "artifact",
+              "decision",
+              "review"
+            ],
+            "description": "Entry kind in v2 mode (default 'note')."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "threadId",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-worklog-set-stage",
+      "name": "darius_worklog_set_stage",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Advance a worklog thread stage (planned, dispatched, verified, committed, reviewed).",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "threadId",
+          "type": "string",
+          "required": true,
+          "description": "Worklog thread ID."
+        },
+        {
+          "name": "stage",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "planned",
+            "dispatched",
+            "verified",
+            "committed",
+            "reviewed"
+          ],
+          "description": "Target workflow stage."
+        },
+        {
+          "name": "commit",
+          "type": "string",
+          "required": false,
+          "description": "Optional git commit SHA (local mode, stage 'committed')."
+        },
+        {
+          "name": "noGit",
+          "type": "boolean",
+          "required": false,
+          "description": "Pass --no-git in local mode."
+        },
+        {
+          "name": "noCode",
+          "type": "string",
+          "required": false,
+          "description": "Pass --no-code reason in local mode."
+        },
+        {
+          "name": "session",
+          "type": "string",
+          "required": false,
+          "description": "Optional session ID (local mode)."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "Worklog thread ID."
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "dispatched",
+              "verified",
+              "committed",
+              "reviewed"
+            ],
+            "description": "Target workflow stage."
+          },
+          "commit": {
+            "type": "string",
+            "description": "Optional git commit SHA (local mode, stage 'committed')."
+          },
+          "noGit": {
+            "type": "boolean",
+            "description": "Pass --no-git in local mode."
+          },
+          "noCode": {
+            "type": "string",
+            "description": "Pass --no-code reason in local mode."
+          },
+          "session": {
+            "type": "string",
+            "description": "Optional session ID (local mode)."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "threadId",
+          "stage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-worklog-close",
+      "name": "darius_worklog_close",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Close a worklog thread (done, blocked, or cancelled).",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "threadId",
+          "type": "string",
+          "required": true,
+          "description": "Worklog thread ID."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "done",
+            "blocked",
+            "cancelled"
+          ],
+          "description": "Closing status (default 'done')."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Optional closing note (v2 mode)."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "Worklog thread ID."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "blocked",
+              "cancelled"
+            ],
+            "description": "Closing status (default 'done')."
+          },
+          "note": {
+            "type": "string",
+            "description": "Optional closing note (v2 mode)."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "threadId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-verify-item",
+      "name": "darius_verify_item",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Run verification for one spec checklist item in the local checkout.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "spec",
+          "type": "string",
+          "required": true,
+          "description": "Spec path (tracker-relative)."
+        },
+        {
+          "name": "itemIndex",
+          "type": "integer",
+          "required": true,
+          "description": "Zero-based checklist item index."
+        },
+        {
+          "name": "dryRun",
+          "type": "boolean",
+          "required": false,
+          "description": "Inspect the command without executing it."
+        },
+        {
+          "name": "recheck",
+          "type": "boolean",
+          "required": false,
+          "description": "Re-run even if already verified."
+        },
+        {
+          "name": "timeoutSeconds",
+          "type": "integer",
+          "required": false,
+          "description": "Optional command timeout in seconds."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Spec path (tracker-relative)."
+          },
+          "itemIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based checklist item index."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Inspect the command without executing it."
+          },
+          "recheck": {
+            "type": "boolean",
+            "description": "Re-run even if already verified."
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Optional command timeout in seconds."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          }
+        },
+        "required": [
+          "spec",
+          "itemIndex"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-verify",
+      "name": "darius_verify",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Run verification for all checklist items in a spec in the local checkout.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "spec",
+          "type": "string",
+          "required": true,
+          "description": "Spec path (tracker-relative)."
+        },
+        {
+          "name": "dryRun",
+          "type": "boolean",
+          "required": false,
+          "description": "Inspect commands without executing them."
+        },
+        {
+          "name": "recheck",
+          "type": "boolean",
+          "required": false,
+          "description": "Re-run even already verified items."
+        },
+        {
+          "name": "timeoutSeconds",
+          "type": "integer",
+          "required": false,
+          "description": "Optional command timeout in seconds."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Spec path (tracker-relative)."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Inspect commands without executing them."
+          },
+          "recheck": {
+            "type": "boolean",
+            "description": "Re-run even already verified items."
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Optional command timeout in seconds."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-work-plan",
+      "name": "darius_work_plan",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Run the Work Loop planning step: find next spec, run deterministic check, acquire claim, and open or reuse a planned thread.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "batch",
+          "type": "integer",
+          "required": false,
+          "description": "Optional batch size (local mode)."
+        },
+        {
+          "name": "skipCommitFirst",
+          "type": "boolean",
+          "required": false,
+          "description": "Skip the uncommitted-verified gate (local mode)."
+        },
+        {
+          "name": "override",
+          "type": "string",
+          "required": false,
+          "description": "Optional commit-first override reason (local mode)."
+        },
+        {
+          "name": "session",
+          "type": "string",
+          "required": false,
+          "description": "Optional session or holder ID."
+        },
+        {
+          "name": "ttlSeconds",
+          "type": "integer",
+          "required": false,
+          "description": "Claim lease duration in seconds (v2 mode)."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Optional batch size (local mode)."
+          },
+          "skipCommitFirst": {
+            "type": "boolean",
+            "description": "Skip the uncommitted-verified gate (local mode)."
+          },
+          "override": {
+            "type": "string",
+            "description": "Optional commit-first override reason (local mode)."
+          },
+          "session": {
+            "type": "string",
+            "description": "Optional session or holder ID."
+          },
+          "ttlSeconds": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 86400,
+            "description": "Claim lease duration in seconds (v2 mode)."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-work-verify",
+      "name": "darius_work_verify",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Run the Work Loop verification step: artifact and stub scans, full spec verify, index rebuild, and stage advance to verified.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "spec",
+          "type": "string",
+          "required": true,
+          "description": "Spec path (tracker-relative)."
+        },
+        {
+          "name": "threadId",
+          "type": "string",
+          "required": true,
+          "description": "Worklog thread ID."
+        },
+        {
+          "name": "touched",
+          "type": "array<string>",
+          "required": true,
+          "description": "List of touched file paths to scan for debug artifacts and stubs."
+        },
+        {
+          "name": "timeoutSeconds",
+          "type": "integer",
+          "required": false,
+          "description": "Optional verification timeout in seconds."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Spec path (tracker-relative)."
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Worklog thread ID."
+          },
+          "touched": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of touched file paths to scan for debug artifacts and stubs."
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Optional verification timeout in seconds."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          }
+        },
+        "required": [
+          "spec",
+          "threadId",
+          "touched"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-work-commit-check",
+      "name": "darius_work_commit_check",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "tracker.read",
+      "summary": "Run the Work Loop pre-commit check: inspect scoped threads, files to stage, refusals, drift warnings, and commit trailer.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "specs",
+          "type": "array<string>",
+          "required": true,
+          "description": "One or more spec paths to check before committing."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "specs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "One or more spec paths to check before committing."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          }
+        },
+        "required": [
+          "specs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-candle-light",
+      "name": "darius_candle_light",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "candle.light",
+      "summary": "Light a keyed decision Candle requesting human operator judgment (MCP agents can light Candles, never resolve them).",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "description": "Stable deduplication key for the Candle."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Short human-readable Candle title."
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": true,
+          "description": "Clear factual context and options for the human operator."
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ],
+          "description": "Candle severity (default 'medium')."
+        },
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "auto",
+            "local",
+            "remote"
+          ],
+          "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Stable deduplication key for the Candle."
+          },
+          "title": {
+            "type": "string",
+            "description": "Short human-readable Candle title."
+          },
+          "body": {
+            "type": "string",
+            "description": "Clear factual context and options for the human operator."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ],
+            "description": "Candle severity (default 'medium')."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          },
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "local",
+              "remote"
+            ],
+            "description": "Execution target in stdio mode: auto (default), local tracker, or remote v2 Control Plane."
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-djinn-message",
+      "name": "darius_djinn_message",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "djinn.steer",
+      "summary": "Send an untrusted-zone MCP mailbox message to a Workspace Master Djinn or running Task Djinn.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "Djinn ID or workspace slug/ID (routes to the workspace's Master Djinn)."
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": true,
+          "description": "Message text to enqueue in the Djinn mailbox."
+        },
+        {
+          "name": "branchRef",
+          "type": "string",
+          "required": false,
+          "description": "Optional git branch reference for branch handoff."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Djinn ID or workspace slug/ID (routes to the workspace's Master Djinn)."
+          },
+          "body": {
+            "type": "string",
+            "description": "Message text to enqueue in the Djinn mailbox."
+          },
+          "branchRef": {
+            "type": "string",
+            "description": "Optional git branch reference for branch handoff."
+          }
+        },
+        "required": [
+          "target",
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-djinn-order",
+      "name": "darius_djinn_order",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "djinn.handoff",
+      "summary": "Spawn a sandboxed Task Djinn order for an existing v2 workspace with optional plain git branch handoff.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": true,
+          "description": "Existing v2 workspace slug or ID."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Short task title for the Task Djinn."
+        },
+        {
+          "name": "instructions",
+          "type": "string",
+          "required": false,
+          "description": "Detailed instructions enqueued to the Task Djinn mailbox."
+        },
+        {
+          "name": "branchRef",
+          "type": "string",
+          "required": false,
+          "description": "Optional plain git branch ref (for example 'darius/fix-auth'). Auto-generated when omitted."
+        },
+        {
+          "name": "repoSlug",
+          "type": "string",
+          "required": false,
+          "description": "Optional worker repo slug for repo-affinity routing (defaults to workspace slug)."
+        },
+        {
+          "name": "baseCommitSha",
+          "type": "string",
+          "required": false,
+          "description": "Optional base commit SHA (defaults to 'HEAD')."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "required": false,
+          "description": "Optional model tier or concrete model pin."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "Existing v2 workspace slug or ID."
+          },
+          "title": {
+            "type": "string",
+            "description": "Short task title for the Task Djinn."
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Detailed instructions enqueued to the Task Djinn mailbox."
+          },
+          "branchRef": {
+            "type": "string",
+            "description": "Optional plain git branch ref (for example 'darius/fix-auth'). Auto-generated when omitted."
+          },
+          "repoSlug": {
+            "type": "string",
+            "description": "Optional worker repo slug for repo-affinity routing (defaults to workspace slug)."
+          },
+          "baseCommitSha": {
+            "type": "string",
+            "description": "Optional base commit SHA (defaults to 'HEAD')."
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional model tier or concrete model pin."
+          }
+        },
+        "required": [
+          "workspace",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-jobs-list",
+      "name": "darius_jobs_list",
+      "category": "tool",
+      "group": "tools-read",
+      "scope": "read",
+      "operation": "fleet.read",
+      "summary": "List scheduled v2 jobs and vigils on the Control Plane, optionally filtered by workspace.",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "v2 Control Plane workspace slug or ID (for example 'acme-web' or 'ws_acme-web')."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-job-upsert",
+      "name": "darius_job_upsert",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "djinn.order",
+      "summary": "Create or update a scheduled v2 job on the Control Plane (supports cron, checkCommand, skillPath, instructions, readsUntrustedExt, and fixedAllowedUrls).",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": true,
+          "description": "Existing v2 workspace slug or ID."
+        },
+        {
+          "name": "slug",
+          "type": "string",
+          "required": true,
+          "description": "Stable job slug within the workspace."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Human-readable job title."
+        },
+        {
+          "name": "triggerKind",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "schedule",
+            "order",
+            "vigil",
+            "event"
+          ],
+          "description": "Job trigger kind (default 'schedule')."
+        },
+        {
+          "name": "scheduleCron",
+          "type": "string",
+          "required": false,
+          "description": "Optional 5-field UTC cron schedule (for example '0 6 * * *')."
+        },
+        {
+          "name": "checkCommand",
+          "type": "string",
+          "required": false,
+          "description": "Optional deterministic check shell command run inside the zero-network sandbox before calling an LLM."
+        },
+        {
+          "name": "skillPath",
+          "type": "string",
+          "required": false,
+          "description": "Optional relative repo path to a skill markdown file loaded into the Task Djinn prompt."
+        },
+        {
+          "name": "instructions",
+          "type": "string",
+          "required": false,
+          "description": "Optional inline job instructions prepended to the Task Djinn prompt."
+        },
+        {
+          "name": "fixedAllowedUrls",
+          "type": "array<string>",
+          "required": false,
+          "description": "Optional list of exact public https:// URLs (no query/fragment/credentials) pinned for read-only http_fetch."
+        },
+        {
+          "name": "readsUntrustedExt",
+          "type": "boolean",
+          "required": false,
+          "description": "Set true if the job reads untrusted external web content."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": false,
+          "description": "Set true to keep the job paused without dispatching runs."
+        },
+        {
+          "name": "isolationOverride",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "container",
+            "microvm"
+          ],
+          "description": "Optional isolation driver override."
+        },
+        {
+          "name": "nextDueAt",
+          "type": "string",
+          "required": false,
+          "description": "Optional explicit ISO-8601 nextDueAt override."
+        },
+        {
+          "name": "djinnId",
+          "type": "string",
+          "required": false,
+          "description": "Optional owning Djinn ID."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "description": "Existing v2 workspace slug or ID."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Stable job slug within the workspace."
+          },
+          "title": {
+            "type": "string",
+            "description": "Human-readable job title."
+          },
+          "triggerKind": {
+            "type": "string",
+            "enum": [
+              "schedule",
+              "order",
+              "vigil",
+              "event"
+            ],
+            "description": "Job trigger kind (default 'schedule')."
+          },
+          "scheduleCron": {
+            "type": "string",
+            "description": "Optional 5-field UTC cron schedule (for example '0 6 * * *')."
+          },
+          "checkCommand": {
+            "type": "string",
+            "description": "Optional deterministic check shell command run inside the zero-network sandbox before calling an LLM."
+          },
+          "skillPath": {
+            "type": "string",
+            "description": "Optional relative repo path to a skill markdown file loaded into the Task Djinn prompt."
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Optional inline job instructions prepended to the Task Djinn prompt."
+          },
+          "fixedAllowedUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional list of exact public https:// URLs (no query/fragment/credentials) pinned for read-only http_fetch."
+          },
+          "readsUntrustedExt": {
+            "type": "boolean",
+            "description": "Set true if the job reads untrusted external web content."
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Set true to keep the job paused without dispatching runs."
+          },
+          "isolationOverride": {
+            "type": "string",
+            "enum": [
+              "container",
+              "microvm"
+            ],
+            "description": "Optional isolation driver override."
+          },
+          "nextDueAt": {
+            "type": "string",
+            "description": "Optional explicit ISO-8601 nextDueAt override."
+          },
+          "djinnId": {
+            "type": "string",
+            "description": "Optional owning Djinn ID."
+          }
+        },
+        "required": [
+          "workspace",
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-memory-flush",
+      "name": "darius_memory_flush",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "djinn.order",
+      "summary": "Trigger an immediate flush of unflushed Control Plane immutable events to the configured S3 Parquet/NDJSON sink.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-tool-darius-v2-push-tracker",
+      "name": "darius_v2_push_tracker",
+      "category": "tool",
+      "group": "tools-order",
+      "scope": "order",
+      "operation": "tracker.write",
+      "summary": "Push local v1 markdown tracker tree(s) (store mode or git mode) one-way to the startup-configured v2 Control Plane with lossless parity verification.",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name override (equivalent to --project)."
+        },
+        {
+          "name": "asSlug",
+          "type": "string",
+          "required": false,
+          "description": "Optional target v2 workspace slug override (equivalent to --as)."
+        },
+        {
+          "name": "allProjects",
+          "type": "boolean",
+          "required": false,
+          "description": "Push all discovered local projects (cannot combine with project or asSlug)."
+        },
+        {
+          "name": "dryRun",
+          "type": "boolean",
+          "required": false,
+          "description": "Validate local tracker parsing and parity without touching the network."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Local working directory override for checkout and umbrella discovery."
+        }
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "Local Darius project name override (equivalent to --project)."
+          },
+          "asSlug": {
+            "type": "string",
+            "description": "Optional target v2 workspace slug override (equivalent to --as)."
+          },
+          "allProjects": {
+            "type": "boolean",
+            "description": "Push all discovered local projects (cannot combine with project or asSlug)."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Validate local tracker parsing and parity without touching the network."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Local working directory override for checkout and umbrella discovery."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "mcp-res-darius",
+      "name": "darius",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/darius",
+      "summary": "darius CLI: v1 tracker (milestones, specs, worklogs, vigils, rituals) and v2 Control Plane (console, Djinns, Candles, M4 fast paths and replay)."
+    },
+    {
+      "id": "mcp-res-darius-work",
+      "name": "darius-work",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/work",
+      "summary": "Drive the Work Loop, plan, delegate to expert agents, verify, commit, review, learn. Use when the user wants to work on the next tracked task or continue tracked implementation."
+    },
+    {
+      "id": "mcp-res-darius-work-plan",
+      "name": "darius-work-plan",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/work-plan",
+      "summary": "Find the next tracked task, check gates, and prepare context for implementation"
+    },
+    {
+      "id": "mcp-res-darius-work-verify",
+      "name": "darius-work-verify",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/work-verify",
+      "summary": "Verify completed work, artifact scan, stub scan, run verification commands, mark tasks complete, update index"
+    },
+    {
+      "id": "mcp-res-darius-commit",
+      "name": "darius-commit",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/commit",
+      "summary": "Commit code with the tracker record, check verification state, and create a semantic commit. Stages tracker files too only when the tracker is in git"
+    },
+    {
+      "id": "mcp-res-darius-sync",
+      "name": "darius-sync",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/sync",
+      "summary": "Detect manual implementations and sync tracker state with reality"
+    },
+    {
+      "id": "mcp-res-darius-archive",
+      "name": "darius-archive",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/archive",
+      "summary": "Archive completed milestones into consolidated summary documents"
+    },
+    {
+      "id": "mcp-res-darius-wrap-up",
+      "name": "darius-wrap-up",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/wrap-up",
+      "summary": "End-of-session reconciliation, rebuild index from specs, close stale worklogs, and commit all tracker changes"
+    },
+    {
+      "id": "mcp-res-darius-enrich",
+      "name": "darius-enrich",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/enrich",
+      "summary": "Reflect on recent work and enrich tracker specs with discovered tasks, scope changes, and corrected assumptions"
+    },
+    {
+      "id": "mcp-res-darius-dream",
+      "name": "darius-dream",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/dream",
+      "summary": "Distill dead worklogs into anchor stubs, a worklog's end of life is a stub, never a delete"
+    },
+    {
+      "id": "mcp-res-darius-worklog",
+      "name": "darius-worklog",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/worklog",
+      "summary": "Manage worklog threads in the tracker's worklog/ folder for persistent inter-agent context sharing"
+    },
+    {
+      "id": "mcp-res-darius-structural-review",
+      "name": "darius-structural-review",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/structural-review",
+      "summary": "Dead code, unused exports, incomplete refactors, deep structural analysis"
+    },
+    {
+      "id": "mcp-res-darius-candle",
+      "name": "darius-candle",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/candle",
+      "summary": "Choose between a candle, a finding, a vigil and a ritual, and set up a candle. Use when the operator says \"check this every N days and tell me\", \"close it or light a candle\", or \"alert me when X fails\""
+    },
+    {
+      "id": "mcp-res-darius-v2",
+      "name": "darius-v2",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/v2",
+      "summary": "Use the darius v2 Control Plane, darius console, durable Djinns, QR approval handoffs, Run Journal checkpoints, exit 75 fast paths, and passkeys."
+    },
+    {
+      "id": "mcp-res-darius-migrate-v2",
+      "name": "darius-migrate-v2",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/migrate-v2",
+      "summary": "Migrate a local darius v1 tracker tree (store mode or git mode) losslessly into a darius v2 Control Plane with dry-run parity, device-split or passkey adoption, markdown export, and remote-only MCP cutover."
+    },
+    {
+      "id": "mcp-res-darius-crystal-compiler",
+      "name": "darius-crystal-compiler",
+      "category": "resource",
+      "group": "resources",
+      "uriTemplate": "darius://skills/crystal-compiler",
+      "summary": "Compile a repeated, stable v2 Djinn job into a pure read-only fast-path script pinned in Git with held-out replay verification and a promotion Candle. Use when crystallizing a recurring v2 job or promoting a fast path."
+    },
+    {
+      "id": "mcp-prompt-migrate-v1-to-v2",
+      "name": "migrate-v1-to-v2",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Guided lossless v1-to-v2 tracker migration: inspect local layout, dry-run parity, handle human passkey adoption, push, and verify parity.",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local Darius project name (optional)."
+        },
+        {
+          "name": "as_slug",
+          "type": "string",
+          "required": false,
+          "description": "Target v2 workspace slug override when renaming or normalizing (optional)."
+        },
+        {
+          "name": "repo_path",
+          "type": "string",
+          "required": false,
+          "description": "Local checkout path to inspect (optional)."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-work-loop",
+      "name": "work-loop",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Drive the Darius Work Loop for a project or spec: plan, check spec, implement, verify, and run pre-commit checks.",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Local project name or v2 workspace slug (optional)."
+        },
+        {
+          "name": "milestone",
+          "type": "string",
+          "required": false,
+          "description": "Target milestone slug (optional)."
+        },
+        {
+          "name": "spec",
+          "type": "string",
+          "required": false,
+          "description": "Target spec path or ID (optional)."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-triage-candles",
+      "name": "triage-candles",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Inspect lit decision Candles, gather context from Djinns and memory, and present clear options for the human operator without bypassing approve scope.",
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "Optional workspace slug or ID filter."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-umbrella-discovery",
+      "name": "umbrella-discovery",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Locate Darius projects inside an umbrella workspace or across linked repos using Darius tools without scanning disk or the store directly.",
+      "params": [
+        {
+          "name": "cwd",
+          "type": "string",
+          "required": false,
+          "description": "Starting directory path (optional)."
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Explicit project name to inspect (optional)."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-crystal-compile",
+      "name": "crystal-compile",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Compile a stable recurring v2 Djinn job into a read-only Git-pinned exit-75 fast-path script with held-out replay verification and a promotion Candle.",
+      "params": [
+        {
+          "name": "workspace",
+          "type": "string",
+          "required": false,
+          "description": "Target v2 workspace slug or ID (optional)."
+        },
+        {
+          "name": "job_slug",
+          "type": "string",
+          "required": false,
+          "description": "Target recurring job slug (optional)."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-work",
+      "name": "darius-work",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Drive the Work Loop, plan, delegate to expert agents, verify, commit, review, learn. Use when the user wants to work on the next tracked task or continue tracked implementation.",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-work-plan",
+      "name": "darius-work-plan",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Find the next tracked task, check gates, and prepare context for implementation",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-work-verify",
+      "name": "darius-work-verify",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Verify completed work, artifact scan, stub scan, run verification commands, mark tasks complete, update index",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-commit",
+      "name": "darius-commit",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Commit code with the tracker record, check verification state, and create a semantic commit. Stages tracker files too only when the tracker is in git",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-sync",
+      "name": "darius-sync",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Detect manual implementations and sync tracker state with reality",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-archive",
+      "name": "darius-archive",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Archive completed milestones into consolidated summary documents",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-wrap-up",
+      "name": "darius-wrap-up",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "End-of-session reconciliation, rebuild index from specs, close stale worklogs, and commit all tracker changes",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-enrich",
+      "name": "darius-enrich",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Reflect on recent work and enrich tracker specs with discovered tasks, scope changes, and corrected assumptions",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-dream",
+      "name": "darius-dream",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Distill dead worklogs into anchor stubs, a worklog's end of life is a stub, never a delete",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-worklog",
+      "name": "darius-worklog",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Manage worklog threads in the tracker's worklog/ folder for persistent inter-agent context sharing",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-structural-review",
+      "name": "darius-structural-review",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Dead code, unused exports, incomplete refactors, deep structural analysis",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-candle",
+      "name": "darius-candle",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Choose between a candle, a finding, a vigil and a ritual, and set up a candle. Use when the operator says \"check this every N days and tell me\", \"close it or light a candle\", or \"alert me when X fails\"",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-v2",
+      "name": "darius-v2",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Use the darius v2 Control Plane, darius console, durable Djinns, QR approval handoffs, Run Journal checkpoints, exit 75 fast paths, and passkeys.",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-migrate-v2",
+      "name": "darius-migrate-v2",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Migrate a local darius v1 tracker tree (store mode or git mode) losslessly into a darius v2 Control Plane with dry-run parity, device-split or passkey adoption, markdown export, and remote-only MCP cutover.",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-prompt-darius-crystal-compiler",
+      "name": "darius-crystal-compiler",
+      "category": "prompt",
+      "group": "prompts",
+      "summary": "Compile a repeated, stable v2 Djinn job into a pure read-only fast-path script pinned in Git with held-out replay verification and a promotion Candle. Use when crystallizing a recurring v2 job or promoting a fast path.",
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "required": false,
+          "description": "Optional local project or v2 workspace context."
+        },
+        {
+          "name": "context",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra task context for this procedure."
+        }
+      ]
+    },
+    {
+      "id": "mcp-event-candle-lit",
+      "name": "candle.lit",
+      "category": "event",
+      "group": "events",
+      "summary": "A workspace problem was lit as a keyed Candle needing operator judgment.",
+      "deliveryModes": [
+        "poll",
+        "stream",
+        "webhook"
+      ]
+    },
+    {
+      "id": "mcp-event-candle-updated",
+      "name": "candle.updated",
+      "category": "event",
+      "group": "events",
+      "summary": "A Candle changed state to answered, accepted, or out.",
+      "deliveryModes": [
+        "poll",
+        "stream",
+        "webhook"
+      ]
+    },
+    {
+      "id": "mcp-event-vigil-flagged",
+      "name": "vigil.flagged",
+      "category": "event",
+      "group": "events",
+      "summary": "A deterministic vigil check failed and woke the Workspace Master Djinn.",
+      "deliveryModes": [
+        "poll",
+        "stream",
+        "webhook"
+      ]
+    },
+    {
+      "id": "mcp-event-djinn-completed",
+      "name": "djinn.completed",
+      "category": "event",
+      "group": "events",
+      "summary": "A Task Djinn finished a run and committed its branch or summary.",
+      "deliveryModes": [
+        "poll",
+        "stream",
+        "webhook"
+      ]
+    },
+    {
+      "id": "mcp-event-approval-requested",
+      "name": "approval.requested",
+      "category": "event",
+      "group": "events",
+      "summary": "A Djinn paused on a capability requiring human approval.",
+      "deliveryModes": [
+        "poll",
+        "stream",
+        "webhook"
+      ]
+    },
+    {
+      "id": "mcp-event-workspace-contract-event",
+      "name": "workspace.contract_event",
+      "category": "event",
+      "group": "events",
+      "summary": "A typed contract event routed across an approved cross-workspace edge.",
+      "deliveryModes": [
+        "poll",
+        "stream"
+      ]
+    },
+    {
+      "id": "mcp-human-darius-candle-answer",
+      "name": "darius_candle_answer",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "candle.answer",
+      "summary": "Answering a Candle writes a trusted human ruling and requires human approve scope with passkey step-up.",
+      "uiPath": "/v2/ui"
+    },
+    {
+      "id": "mcp-human-darius-candle-accept",
+      "name": "darius_candle_accept",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "candle.accept",
+      "summary": "Accepting a Candle writes a trusted human ruling and requires human approve scope with passkey step-up.",
+      "uiPath": "/v2/ui"
+    },
+    {
+      "id": "mcp-human-darius-candle-out",
+      "name": "darius_candle_out",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "candle.out",
+      "summary": "Extinguishing a Candle requires human approve scope with passkey step-up.",
+      "uiPath": "/v2/ui"
+    },
+    {
+      "id": "mcp-human-darius-approval-resolve",
+      "name": "darius_approval_resolve",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "approval.resolve",
+      "summary": "Resolving a capability approval requires human approve scope with WebAuthn passkey step-up.",
+      "uiPath": "/v2/ui"
+    },
+    {
+      "id": "mcp-human-darius-workspace-create",
+      "name": "darius_workspace_create",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "policy.write",
+      "summary": "Creating or adopting a workspace requires human policy.write approval and passkey step-up in /v2/ui.",
+      "uiPath": "/v2/ui"
+    },
+    {
+      "id": "mcp-human-darius-key-set",
+      "name": "darius_key_set",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "policy.write",
+      "summary": "Writing vaulted provider API keys is strictly human-only and never exposed over MCP.",
+      "uiPath": "/v2/ui/settings/models"
+    },
+    {
+      "id": "mcp-human-darius-model-override-set",
+      "name": "darius_model_override_set",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "policy.write",
+      "summary": "Setting or deleting trusted model overrides requires human approve scope.",
+      "uiPath": "/v2/ui/settings/models"
+    },
+    {
+      "id": "mcp-human-darius-fast-path-pin",
+      "name": "darius_fast_path_pin",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "policy.write",
+      "summary": "Pinning a fast-path script requires human approve scope with passkey step-up.",
+      "uiPath": "/v2/ui/workers"
+    },
+    {
+      "id": "mcp-human-darius-passkey-revoke",
+      "name": "darius_passkey_revoke",
+      "category": "human_only",
+      "group": "human-only",
+      "scope": "approve",
+      "operation": "policy.write",
+      "summary": "Enrolling or revoking WebAuthn passkeys is strictly human-only in /v2/ui.",
+      "uiPath": "/v2/ui/settings/models#passkeys"
+    }
+  ]
+}

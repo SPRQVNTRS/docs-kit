@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 1,
+  "kind": "model",
+  "title": "Data Model, DuckDB Views & Auth Matrix",
+  "slug": "reference/data-model",
+  "sourceRef": "v0.180.0",
+  "generatedBy": "scripts/export_docs_ref.ts",
+  "intro": "Generated directly from `sql/v2/duckdb_views.sql`, `EVENT_KINDS`, and `OPERATION_SCOPE`.",
+  "groups": [
+    {
+      "id": "duckdb-views",
+      "title": "DuckDB Analytical Views",
+      "description": "Read-only SQL views exposed to Djinns and operators over immutable events."
+    },
+    {
+      "id": "event-kinds",
+      "title": "Immutable Event Kinds",
+      "description": "Append-only event types recorded in Postgres and flushed to Parquet."
+    },
+    {
+      "id": "auth-matrix",
+      "title": "API Operation Scopes",
+      "description": "Minimum token scope required for each API operation (`approve` is human-only)."
+    }
+  ],
+  "items": [
+    {
+      "id": "view-v-workspace-events",
+      "name": "v_workspace_events",
+      "group": "duckdb-views",
+      "format": "sql",
+      "summary": "Read-only DuckDB analytical view over immutable event logs.",
+      "fields": [
+        {
+          "name": "event_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "seq",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "workspace_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "djinn_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "run_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "zone",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "source_event_ids",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "payload_json",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "view-v-trusted-rulings",
+      "name": "v_trusted_rulings",
+      "group": "duckdb-views",
+      "format": "sql",
+      "summary": "Read-only DuckDB analytical view over immutable event logs.",
+      "fields": [
+        {
+          "name": "event_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "seq",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "workspace_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "djinn_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "zone",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "source_event_ids",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "subject_key",
+          "type": "VARCHAR",
+          "description": "json_extract_string(payload_json, '$.key') AS subject_key"
+        },
+        {
+          "name": "decision",
+          "type": "VARCHAR",
+          "description": "json_extract_string(payload_json, '$.decision') AS decision"
+        },
+        {
+          "name": "ruling_note",
+          "type": "VARCHAR",
+          "description": "json_extract_string(payload_json, '$.note') AS ruling_note"
+        },
+        {
+          "name": "payload_json",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "view-v-lit-candles",
+      "name": "v_lit_candles",
+      "group": "duckdb-views",
+      "format": "sql",
+      "summary": "Read-only DuckDB analytical view over immutable event logs.",
+      "fields": [
+        {
+          "name": "workspace_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "candle_key",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "severity",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "state",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "zone",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "owning_djinn_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "event_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "view-v-recent-findings",
+      "name": "v_recent_findings",
+      "group": "duckdb-views",
+      "format": "sql",
+      "summary": "Read-only DuckDB analytical view over immutable event logs.",
+      "fields": [
+        {
+          "name": "event_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "workspace_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "djinn_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "run_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "zone",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "source_event_ids",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "finding_key",
+          "type": "VARCHAR",
+          "description": "json_extract_string(payload_json, '$.key') AS finding_key"
+        },
+        {
+          "name": "severity",
+          "type": "VARCHAR",
+          "description": "json_extract_string(payload_json, '$.severity') AS severity"
+        },
+        {
+          "name": "summary",
+          "type": "VARCHAR",
+          "description": "json_extract_string(payload_json, '$.summary') AS summary"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "view-v-vigil-latest",
+      "name": "v_vigil_latest",
+      "group": "duckdb-views",
+      "format": "sql",
+      "summary": "Read-only DuckDB analytical view over immutable event logs.",
+      "fields": [
+        {
+          "name": "workspace_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "vigil_slug",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "outcome",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "detail",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "zone",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "event_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "run_id",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": "model-event-kinds",
+      "name": "EventKind",
+      "group": "event-kinds",
+      "format": "json",
+      "summary": "Allowed values for `events.kind`.",
+      "fields": [
+        {
+          "name": "approval.requested",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `approval.requested`."
+        },
+        {
+          "name": "approval.resolved",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `approval.resolved`."
+        },
+        {
+          "name": "candle.accepted",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `candle.accepted`."
+        },
+        {
+          "name": "candle.answered",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `candle.answered`."
+        },
+        {
+          "name": "candle.lit",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `candle.lit`."
+        },
+        {
+          "name": "candle.out",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `candle.out`."
+        },
+        {
+          "name": "djinn.completed",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `djinn.completed`."
+        },
+        {
+          "name": "djinn.message",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `djinn.message`."
+        },
+        {
+          "name": "djinn.reply",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `djinn.reply`."
+        },
+        {
+          "name": "djinn.tool_call",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `djinn.tool_call`."
+        },
+        {
+          "name": "djinn.turn",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `djinn.turn`."
+        },
+        {
+          "name": "finding.recorded",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `finding.recorded`."
+        },
+        {
+          "name": "jit.deopt",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `jit.deopt`."
+        },
+        {
+          "name": "operator.ruling",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `operator.ruling`."
+        },
+        {
+          "name": "run.checkpointed",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `run.checkpointed`."
+        },
+        {
+          "name": "run.forked",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `run.forked`."
+        },
+        {
+          "name": "vigil.checked",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `vigil.checked`."
+        },
+        {
+          "name": "workspace.contract_event",
+          "type": "string",
+          "required": true,
+          "description": "Immutable event kind `workspace.contract_event`."
+        }
+      ]
+    },
+    {
+      "id": "model-operation-scope",
+      "name": "OPERATION_SCOPE",
+      "group": "auth-matrix",
+      "format": "struct",
+      "summary": "Three-scope authorization map (`read`, `order`, human-only `approve`).",
+      "fields": [
+        {
+          "name": "fleet.read",
+          "type": "read",
+          "required": true,
+          "description": "Requires `read` scope."
+        },
+        {
+          "name": "dashboard.read",
+          "type": "read",
+          "required": true,
+          "description": "Requires `read` scope."
+        },
+        {
+          "name": "djinn.status",
+          "type": "read",
+          "required": true,
+          "description": "Requires `read` scope."
+        },
+        {
+          "name": "memory.query",
+          "type": "read",
+          "required": true,
+          "description": "Requires `read` scope."
+        },
+        {
+          "name": "tracker.read",
+          "type": "read",
+          "required": true,
+          "description": "Requires `read` scope."
+        },
+        {
+          "name": "djinn.steer",
+          "type": "order",
+          "required": true,
+          "description": "Requires `order` scope."
+        },
+        {
+          "name": "djinn.order",
+          "type": "order",
+          "required": true,
+          "description": "Requires `order` scope."
+        },
+        {
+          "name": "djinn.handoff",
+          "type": "order",
+          "required": true,
+          "description": "Requires `order` scope."
+        },
+        {
+          "name": "tracker.write",
+          "type": "order",
+          "required": true,
+          "description": "Requires `order` scope."
+        },
+        {
+          "name": "candle.light",
+          "type": "order",
+          "required": true,
+          "description": "Requires `order` scope."
+        },
+        {
+          "name": "candle.answer",
+          "type": "approve",
+          "required": true,
+          "description": "Human-only `approve` scope."
+        },
+        {
+          "name": "candle.accept",
+          "type": "approve",
+          "required": true,
+          "description": "Human-only `approve` scope."
+        },
+        {
+          "name": "candle.out",
+          "type": "approve",
+          "required": true,
+          "description": "Human-only `approve` scope."
+        },
+        {
+          "name": "approval.deny",
+          "type": "order",
+          "required": true,
+          "description": "Requires `order` scope."
+        },
+        {
+          "name": "approval.resolve",
+          "type": "approve",
+          "required": true,
+          "description": "Human-only `approve` scope."
+        },
+        {
+          "name": "policy.write",
+          "type": "approve",
+          "required": true,
+          "description": "Human-only `approve` scope."
+        },
+        {
+          "name": "mcp_edge.approve",
+          "type": "approve",
+          "required": true,
+          "description": "Human-only `approve` scope."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "@sprqvntrs/docs",
+  "version": "0.1.0",
+  "description": "Shared documentation kit (React 19 UI, compiled @layer dk CSS contract, zero-dep build pipeline, and hybrid search) for SPRQVNTRS public docs sites",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SPRQVNTRS/docs-kit.git",
+    "directory": "packages/docs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
+    "./build": {
+      "types": "./dist/build/index.d.ts",
+      "default": "./dist/build/index.js"
+    },
+    "./search-server": {
+      "types": "./dist/search-server/index.d.ts",
+      "default": "./dist/search-server/index.js"
+    },
+    "./contract.css": "./dist/contract.css",
+    "./styles.css": "./dist/styles.css",
+    "./theme-init.js": "./dist/theme-init.js"
+  },
+  "scripts": {
+    "build": "tsc -b && node scripts/copy-assets.mjs",
+    "copy-assets": "node scripts/copy-assets.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router": "^7.0.0 || ^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-router": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

@@ -1,0 +1,109 @@
+/*
+ * @sprqvntrs/docs/contract.css
+ *
+ * The public theming contract. A site themes the kit only through these variables.
+ * Tier 1 is the part a theme must set. Tier 2 has working defaults that derive from tier 1.
+ *
+ * Layer order. The site declares it once, before any import:
+ *   @layer theme, base, dk, components, utilities;
+ * Tailwind preflight (base) then loses to the kit, and Tailwind utilities win over it.
+ * A theme file is unlayered, so it wins over every default here without !important.
+ *
+ * Color scheme. Each color is one light-dark() pair. The attribute data-theme on <html>
+ * ("light" or "dark") picks a side. With no attribute, and with no JavaScript, the system decides.
+ */
+@layer dk {
+  :where(:root) { color-scheme: light dark; }
+  :where([data-theme="light"]) { color-scheme: light; }
+  :where([data-theme="dark"]) { color-scheme: dark; }
+
+  :where(:root) {
+    /* ---- Tier 1: a theme must set these 19 ---- */
+
+    /* Ground, from back to front */
+    --dk-bg: light-dark(#ffffff, #131416);
+    --dk-surface: light-dark(#f7f7f8, #1b1c1f);          /* panel, dialog, sidebar card */
+    --dk-raised: light-dark(#ececef, #26282c);           /* hover, active row, table head */
+    --dk-inset: light-dark(#f3f3f5, #0e0f11);            /* code, inputs, wells */
+
+    /* Ink. text and text-muted must reach 4.5:1 on all four grounds. */
+    --dk-text: light-dark(#1b1c1f, #e8e9ec);
+    --dk-text-muted: light-dark(#5b5e66, #a3a6ae);
+
+    /* Lines. border is decoration only. border-strong outlines a control and must reach 3:1. */
+    --dk-border: light-dark(#dcdde1, #34363b);
+    --dk-border-strong: light-dark(#7f828b, #787b83);
+
+    /* Accent. accent is a fill or a mark. accent-text is for words and must reach 4.5:1. */
+    --dk-accent: light-dark(#2f5bd0, #7ea2ff);
+    --dk-accent-text: light-dark(#2a51bb, #9db8ff);
+    --dk-on-accent: light-dark(#ffffff, #0d1530);
+
+    /* Tones. Each must reach 4.5:1 on all four grounds. A tone never appears without a word. */
+    --dk-info: light-dark(#1c667f, #6cc4dd);
+    --dk-ok: light-dark(#2b6a3e, #7fcb8f);
+    --dk-warn: light-dark(#7d4b00, #e8ad5a);
+    --dk-danger: light-dark(#b3261e, #f28b82);
+
+    /* Type */
+    --dk-font-display: system-ui, sans-serif;
+    --dk-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    --dk-font-mono: ui-monospace, "Cascadia Mono", Menlo, "Noto Sans Mono", monospace;
+    --dk-radius: 8px;                                    /* the one corner value; 0 is legal */
+
+    /* ---- Tier 2: optional, derived from tier 1 ---- */
+
+    --dk-link: var(--dk-accent-text);
+    --dk-focus: var(--dk-accent-text);
+    --dk-header-bg: var(--dk-bg);
+    --dk-scrim: light-dark(rgb(20 22 28 / 0.45), rgb(0 0 0 / 0.65));
+    --dk-shadow-pop: 0 24px 64px -16px light-dark(rgb(20 22 28 / 0.35), rgb(0 0 0 / 0.7));
+    --dk-mark-bg: color-mix(in srgb, var(--dk-accent) 24%, transparent);   /* search highlight */
+    --dk-tint: 9%;                                       /* how much tone a callout ground carries */
+    --dk-edge: 42%;                                      /* how much tone a callout border carries */
+
+    /* Code tokens. The build-time highlighter emits only these eight classes. */
+    --dk-syn-comment: var(--dk-text-muted);
+    --dk-syn-command: var(--dk-accent-text);
+    --dk-syn-flag: var(--dk-info);
+    --dk-syn-string: var(--dk-ok);
+    --dk-syn-keyword: var(--dk-accent-text);
+    --dk-syn-number: var(--dk-warn);
+    --dk-syn-key: var(--dk-info);
+    --dk-syn-placeholder: var(--dk-warn);
+
+    /* Type scale */
+    --dk-text-xs: 0.8125rem;
+    --dk-text-sm: 0.9rem;
+    --dk-text-md: 1.0625rem;                             /* body */
+    --dk-text-lg: 1.1875rem;                             /* lede */
+    --dk-h1: clamp(1.75rem, 1.45rem + 1.5vw, 2.5rem);
+    --dk-h2: clamp(1.375rem, 1.25rem + 0.6vw, 1.6875rem);
+    --dk-h3: 1.1875rem;
+    --dk-h4: 1.0625rem;
+    --dk-leading: 1.65;
+    --dk-display-weight: 600;
+    --dk-display-tracking: 0;
+
+    /* Layout */
+    --dk-header-h: 60px;
+    --dk-sidebar-w: 256px;
+    --dk-toc-w: 208px;
+    --dk-content-w: 46rem;                               /* prose pages */
+    --dk-content-wide-w: 60rem;                          /* reference pages */
+    --dk-page-w: 90rem;
+    --dk-gutter: clamp(16px, 4vw, 40px);
+    --dk-tap: 36px;                                      /* 44px on a coarse pointer, set below */
+
+    /* Motion. The kit sets all three durations to 0ms under reduced motion. */
+    --dk-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --dk-dur-1: 120ms;                                   /* color, border */
+    --dk-dur-2: 200ms;                                   /* dialog, tab ink */
+    --dk-dur-3: 280ms;                                   /* drawer, page change */
+  }
+
+  @media (pointer: coarse) { :where(:root) { --dk-tap: 44px; } }
+  @media (prefers-reduced-motion: reduce) {
+    :where(:root) { --dk-dur-1: 0ms; --dk-dur-2: 0ms; --dk-dur-3: 0ms; }
+  }
+}
