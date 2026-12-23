@@ -56,13 +56,13 @@ jobs:
           fi
 
       - name: Upgrade npm for Trusted Publishing
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         run: |
           npm install -g npm@latest
           npm --version
 
       - name: Publish @sprqvntrs/docs to npmjs.com (OIDC)
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           NPMJS=https://registry.npmjs.org
