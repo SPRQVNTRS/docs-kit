@@ -322,7 +322,7 @@ function resolveSemanticStatus(options: {
 
 export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
   const config = useDocsConfig();
-  const controls = useDocsControls();
+  const { isSearchOpen, openSearch, closeSearch, searchPreloadVersion } = useDocsControls();
   const searchConfig = config.search;
 
   const listboxId = useId();
@@ -451,11 +451,11 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
 
   // Preload index when search button receives focus/hover.
   useEffect(() => {
-    if (controls.searchPreloadVersion <= 0) {
+    if (searchPreloadVersion <= 0) {
       return;
     }
     startIndexFetch(false);
-  }, [controls.searchPreloadVersion, startIndexFetch]);
+  }, [searchPreloadVersion, startIndexFetch]);
 
   // Global Cmd+K / Ctrl+K / '/' shortcuts.
   useEffect(() => {
@@ -463,29 +463,29 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
       const isCmdOrCtrlK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
       if (isCmdOrCtrlK) {
         event.preventDefault();
-        if (controls.isSearchOpen) {
-          controls.closeSearch();
+        if (isSearchOpen) {
+          closeSearch();
           return;
         }
-        controls.openSearch();
+        openSearch();
         return;
       }
       const isSlash = event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey;
-      if (!isSlash || controls.isSearchOpen) {
+      if (!isSlash || isSearchOpen) {
         return;
       }
       if (isEditableElement(event.target)) {
         return;
       }
       event.preventDefault();
-      controls.openSearch();
+      openSearch();
     };
 
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => {
       window.removeEventListener('keydown', handleGlobalKeyDown);
     };
-  }, [controls]);
+  }, [isSearchOpen, openSearch, closeSearch]);
 
   // Native <dialog> close + backdrop click handlers.
   useEffect(() => {
@@ -495,12 +495,12 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
     }
 
     const handleNativeClose = (): void => {
-      controls.closeSearch();
+      closeSearch();
     };
 
     const handleBackdropClick = (event: globalThis.MouseEvent): void => {
       if (event.target === dialog) {
-        controls.closeSearch();
+        closeSearch();
       }
     };
 
@@ -510,7 +510,7 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
       dialog.removeEventListener('close', handleNativeClose);
       dialog.removeEventListener('click', handleBackdropClick);
     };
-  }, [controls]);
+  }, [closeSearch]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -518,7 +518,7 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
       return;
     }
 
-    if (controls.isSearchOpen) {
+    if (isSearchOpen) {
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -533,7 +533,7 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
     }
     semanticAbortRef.current?.abort();
     semanticAbortRef.current = null;
-  }, [controls.isSearchOpen, sendWarmup, startIndexFetch]);
+  }, [isSearchOpen, sendWarmup, startIndexFetch]);
 
   const keywordResults = useMemo<SearchResults>(() => {
     if (trimmedQuery.length === 0 || indexStatus !== 'ready') {
@@ -547,7 +547,7 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
     semanticAbortRef.current?.abort();
     semanticAbortRef.current = null;
 
-    if (!semanticEndpoint || !controls.isSearchOpen || indexStatus !== 'ready') {
+    if (!semanticEndpoint || !isSearchOpen || indexStatus !== 'ready') {
       return;
     }
     if (trimmedQuery.length < minSemanticChars) {
@@ -629,7 +629,7 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
       semanticAbortRef.current = null;
     };
   }, [
-    controls.isSearchOpen,
+    isSearchOpen,
     debounceMs,
     entries,
     indexStatus,
@@ -709,9 +709,9 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
       if (isModifiedLinkClick(event)) {
         return;
       }
-      controls.closeSearch();
+      closeSearch();
     },
-    [controls, recentStorageKey],
+    [closeSearch, recentStorageKey],
   );
 
   const handleInputKeyDown = useCallback(
@@ -1003,7 +1003,7 @@ export function SearchDialog({ placeholder }: SearchDialogProps): ReactElement {
           className="dk-btn"
           data-variant="bare"
           aria-label="Close search"
-          onClick={controls.closeSearch}
+          onClick={closeSearch}
         >
           <DocsIcon name="close" />
         </button>

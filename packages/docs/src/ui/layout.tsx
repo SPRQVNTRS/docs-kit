@@ -313,7 +313,7 @@ export interface MobileDrawerProps {
 
 export function MobileDrawer({ currentRoute }: MobileDrawerProps): ReactElement {
   const config = useDocsConfig();
-  const controls = useDocsControls();
+  const { isDrawerOpen, closeDrawer } = useDocsControls();
   const brandMark = useDocsBrandMark();
   const contextPath = useDocsCurrentPath();
   const effectiveRoute = currentRoute ?? contextPath ?? '/';
@@ -326,8 +326,8 @@ export function MobileDrawer({ currentRoute }: MobileDrawerProps): ReactElement 
       return;
     }
     previousRouteRef.current = effectiveRoute;
-    controls.closeDrawer();
-  }, [controls, effectiveRoute]);
+    closeDrawer();
+  }, [closeDrawer, effectiveRoute]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -336,12 +336,12 @@ export function MobileDrawer({ currentRoute }: MobileDrawerProps): ReactElement 
     }
 
     const handleNativeClose = (): void => {
-      controls.closeDrawer();
+      closeDrawer();
     };
 
     const handleBackdropClick = (event: globalThis.MouseEvent): void => {
       if (event.target === dialog) {
-        controls.closeDrawer();
+        closeDrawer();
       }
     };
 
@@ -351,14 +351,14 @@ export function MobileDrawer({ currentRoute }: MobileDrawerProps): ReactElement 
       dialog.removeEventListener('close', handleNativeClose);
       dialog.removeEventListener('click', handleBackdropClick);
     };
-  }, [controls]);
+  }, [closeDrawer]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) {
       return;
     }
-    if (controls.isDrawerOpen) {
+    if (isDrawerOpen) {
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -367,7 +367,7 @@ export function MobileDrawer({ currentRoute }: MobileDrawerProps): ReactElement 
     if (dialog.open) {
       dialog.close();
     }
-  }, [controls.isDrawerOpen]);
+  }, [isDrawerOpen]);
 
   return (
     <dialog ref={dialogRef} className="dk-drawer" aria-label="Navigation">
@@ -377,11 +377,7 @@ export function MobileDrawer({ currentRoute }: MobileDrawerProps): ReactElement 
           <span>{config.name}</span>
           {config.version ? (
             config.changelogHref ? (
-              <DocsLink
-                className="dk-pill"
-                to={config.changelogHref}
-                onClick={controls.closeDrawer}
-              >
+              <DocsLink className="dk-pill" to={config.changelogHref} onClick={closeDrawer}>
                 {config.version}
               </DocsLink>
             ) : (
@@ -394,16 +390,12 @@ export function MobileDrawer({ currentRoute }: MobileDrawerProps): ReactElement 
           className="dk-btn"
           data-variant="bare"
           aria-label="Close navigation menu"
-          onClick={controls.closeDrawer}
+          onClick={closeDrawer}
         >
           <DocsIcon name="close" />
         </button>
       </div>
-      <DocsSidebar
-        nav={config.nav}
-        currentRoute={effectiveRoute}
-        onNavigate={controls.closeDrawer}
-      />
+      <DocsSidebar nav={config.nav} currentRoute={effectiveRoute} onNavigate={closeDrawer} />
       <MotionToggle />
     </dialog>
   );

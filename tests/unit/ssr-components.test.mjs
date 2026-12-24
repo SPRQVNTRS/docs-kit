@@ -253,3 +253,17 @@ test('RefPage renders all 4 real Darius reference JSON kinds while obeying SPEC 
   assert.match(modelHtml, /id="view-v-workspace-events"/);
   assert.match(modelHtml, /id="model-operation-scope"/);
 });
+
+test('RefPage, MobileDrawer, and SearchDialog effects never depend on whole controls object (regression for v0.2.0 loop)', async () => {
+  const uiDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../packages/docs/src/ui');
+  for (const file of ['ref-page.tsx', 'layout.tsx', 'search-dialog.tsx']) {
+    const src = await readFile(path.join(uiDir, file), 'utf8');
+    assert.doesNotMatch(
+      src,
+      /useEffect\([\s\S]*?\],\s*\[[^\]]*\bcontrols\b[^\]]*\]\)/,
+      `${file} has a useEffect depending on the whole controls object`,
+    );
+  }
+  const refSrc = await readFile(path.join(uiDir, 'ref-page.tsx'), 'utf8');
+  assert.match(refSrc, /const setVisibleRefGroupIds = useOptionalDocsControls\(\)\?\.setVisibleRefGroupIds;/);
+});

@@ -1,6 +1,6 @@
 {
   "name": "@sprqvntrs/docs",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shared documentation kit (React 19 UI, compiled @layer dk CSS contract, zero-dep topology & build pipeline, and hybrid search) for SPRQVNTRS public docs sites",
   "license": "MIT",
   "type": "module",

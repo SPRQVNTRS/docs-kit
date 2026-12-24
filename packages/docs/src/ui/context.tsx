@@ -81,6 +81,24 @@ function isNativeAnchorTarget(href: string): boolean {
   return EXTERNAL_PROTOCOL_RE.test(href);
 }
 
+function areRefGroupSetsEqual(
+  a: ReadonlySet<string> | null,
+  b: ReadonlySet<string> | null,
+): boolean {
+  if (a === b) {
+    return true;
+  }
+  if (!a || !b || a.size !== b.size) {
+    return false;
+  }
+  for (const value of a) {
+    if (!b.has(value)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function DocsLink(props: DocsLinkProps): ReactElement {
   const customLink = useContext(DocsLinkImplContext);
   const { to, children, ...rest } = props;
@@ -107,7 +125,8 @@ export function DocsProvider({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [searchPreloadVersion, setSearchPreloadVersion] = useState(0);
-  const [visibleRefGroupIds, setVisibleRefGroupIds] = useState<ReadonlySet<string> | null>(null);
+  const [visibleRefGroupIds, setVisibleRefGroupIdsState] =
+    useState<ReadonlySet<string> | null>(null);
 
   const openSearch = useCallback(() => {
     setIsDrawerOpen(false);
@@ -129,6 +148,10 @@ export function DocsProvider({
 
   const requestSearchPreload = useCallback(() => {
     setSearchPreloadVersion((current) => (current === 0 ? 1 : current));
+  }, []);
+
+  const setVisibleRefGroupIds = useCallback((next: ReadonlySet<string> | null) => {
+    setVisibleRefGroupIdsState((prev) => (areRefGroupSetsEqual(prev, next) ? prev : next));
   }, []);
 
   const controls = useMemo<DocsControls>(
@@ -154,6 +177,7 @@ export function DocsProvider({
       searchPreloadVersion,
       requestSearchPreload,
       visibleRefGroupIds,
+      setVisibleRefGroupIds,
     ],
   );
 

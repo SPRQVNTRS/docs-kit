@@ -783,7 +783,7 @@ export function RefPage({ data, onVisibleGroupsChange }: RefPageProps): ReactEle
     );
   }
 
-  const controls = useOptionalDocsControls();
+  const setVisibleRefGroupIds = useOptionalDocsControls()?.setVisibleRefGroupIds;
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
 
@@ -813,16 +813,14 @@ export function RefPage({ data, onVisibleGroupsChange }: RefPageProps): ReactEle
   useEffect(() => {
     const ids = visibleGroupIdsKey.length > 0 ? visibleGroupIdsKey.split('\u0000') : [];
     onVisibleGroupsChange?.(ids);
-    if (controls) {
-      controls.setVisibleRefGroupIds(new Set(ids));
-    }
-  }, [controls, onVisibleGroupsChange, visibleGroupIdsKey]);
+    setVisibleRefGroupIds?.(new Set(ids));
+  }, [onVisibleGroupsChange, setVisibleRefGroupIds, visibleGroupIdsKey]);
 
   useEffect(() => {
     return () => {
-      controls?.setVisibleRefGroupIds(null);
+      setVisibleRefGroupIds?.(null);
     };
-  }, [controls]);
+  }, [setVisibleRefGroupIds]);
 
   const visibleCount = active.length + deprecatedCli.length;
   const totalCount = data.items.length;
